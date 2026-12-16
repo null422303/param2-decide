@@ -31,7 +31,7 @@ function decide(v){
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === "/") return new Response(HTML, {headers: {"content-type": "text/html; charset=utf-8"}});
+    if (url.pathname === "/") return new Response(HTML, {headers: {"content-type": "text/html; charset=utf-8", "cache-control": "no-store"}});
     if (url.pathname === "/api/decide" && req.method === "POST") {
       let body; try { body = await req.json(); } catch (e) { return json({error: "bad json"}, 400); }
       const state = String(body.state || "").slice(0, 8000);
