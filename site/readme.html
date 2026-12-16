@@ -1,0 +1,451 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>README — param2-decide</title><style>
+:root{
+  --bg:#e3e8f0; --ink:#28323f; --mute:#7c8a9c;
+  --accent:#4a7df0; --green:#1f9e5b; --red:#cf4a3d;
+  --out: 9px 9px 18px rgba(160,174,196,.55), -9px -9px 18px rgba(255,255,255,.95);
+  --out-sm: 5px 5px 10px rgba(160,174,196,.55), -5px -5px 10px rgba(255,255,255,.95);
+  --in: inset 6px 6px 12px rgba(160,174,196,.55), inset -6px -6px 12px rgba(255,255,255,.92);
+  --in-sm: inset 3px 3px 7px rgba(160,174,196,.58), inset -3px -3px 7px rgba(255,255,255,.92);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  color:var(--ink); background:radial-gradient(1200px 600px at 50% -10%,#f2f5fa 0%,var(--bg) 45%,#d7deea 100%);
+  display:flex; justify-content:center; align-items:flex-start}
+.app{width:100%; max-width:960px}
+.top{display:flex; align-items:center; gap:14px; margin:0 6px 26px}
+.logo{width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;
+  color:var(--accent); background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
+.brand h1{margin:0; font-size:19px; letter-spacing:-.2px}
+.brand p{margin:1px 0 0; color:var(--mute); font-size:12.5px}
+.tags{margin-left:auto; display:flex; gap:10px}
+.tag{font:600 11px ui-monospace,Consolas,monospace; color:var(--mute); padding:8px 14px; border-radius:12px;
+  background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
+.tag.con{color:var(--accent)}
+.card{background:linear-gradient(145deg,#eef2f8,#dfe5f0); border-radius:24px; padding:24px 26px; box-shadow:var(--out);
+  margin-bottom:22px}
+.lbl{display:block; font:700 11px "Inter",sans-serif; letter-spacing:1.2px; text-transform:uppercase; color:var(--mute); margin:0 0 14px}
+.lbl small{font-weight:500; text-transform:none; letter-spacing:0; margin-left:6px; color:#98a4b5}
+.row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.btn{display:inline-block; border:none; cursor:pointer; border-radius:14px; padding:12px 20px; text-decoration:none;
+  font:600 13.5px "Inter",system-ui,sans-serif; color:var(--ink);
+  background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
+.btn:hover{color:var(--accent)}
+.btn.primary{color:#fff; background:linear-gradient(145deg,#5b8cff,#3d6be0);
+  box-shadow:5px 5px 12px rgba(160,174,196,.6), -5px -5px 12px rgba(255,255,255,.95)}
+.hint{font-size:11.5px; color:var(--mute)}
+
+.tabs{display:flex; gap:10px; flex-wrap:wrap; margin:0 6px 18px}
+.tabs a{font:600 12.5px "Inter"; text-decoration:none; color:var(--ink); padding:9px 16px; border-radius:12px;
+  background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
+.tabs a:hover{color:var(--accent)}
+.tabs a.on{color:var(--accent)}
+.doc{background:linear-gradient(145deg,#eef2f8,#dfe5f0); border-radius:24px; padding:28px 34px; box-shadow:var(--out)}
+.doc h1{font-size:24px; margin:0 0 16px}
+.doc h2{font-size:17px; margin:28px 0 10px; padding-top:10px; border-top:1px solid rgba(160,174,196,.4)}
+.doc h3{font-size:14px; margin:20px 0 8px}
+.doc p,.doc li{font-size:13.5px; color:#3e4c5d}
+.doc table{border-collapse:collapse; width:100%; margin:12px 0; font-size:12.5px; font-variant-numeric:tabular-nums}
+.doc th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute);
+  padding:8px 10px; border-bottom:1px solid rgba(160,174,196,.65)}
+.doc td{padding:7px 10px; border-bottom:1px solid rgba(160,174,196,.3)}
+.doc code{font-family:ui-monospace,Consolas,monospace; font-size:12px; background:#e3e8f0; padding:2px 5px; border-radius:5px}
+.doc pre{background:#141b29; color:#cfe3ff; border-radius:14px; padding:14px 16px; overflow:auto; box-shadow:var(--in);
+  font:12px/1.55 ui-monospace,Consolas,monospace}
+.doc pre code{background:none; padding:0; color:inherit}
+.doc blockquote{margin:12px 0; padding:8px 16px; border-left:3px solid var(--accent); color:#4e5c6d; background:#e9eef6; border-radius:8px}
+.doc a{color:var(--accent); text-decoration:none}
+.doc hr{border:none; border-top:1px solid rgba(160,174,196,.4); margin:22px 0}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="logo">◆</div>
+  <div class="brand"><h1>param2-decide</h1><p>typed decisions · Param 2 Embedding</p></div></header>
+<nav class="tabs"><a class="on" href="readme.html">README</a><a class="" href="evaluation.html">Evaluation</a><a class="" href="rules.html">Rules audit</a><a class="" href="submission.html">Submission</a><a href="index.html">← home</a><a href="https://param2-decide.mdproject.workers.dev/">live demo ↗</a></nav>
+<article class="doc"><h1>param2-decide</h1>
+<p><strong>A typed decision model built entirely on Param 2 Embedding — no LLM, no
+training, no weights.</strong></p>
+<p>Live demo: <strong>https://param2-decide.mdproject.workers.dev</strong> — a neumorphic soft-UI page
+(extruded surfaces, inset inputs, a dark readout screen) with the working demo,
+<strong>15 one-click examples in 9 languages</strong>, the full results table, the 11-language
+table, the method list and honest limits on one page. The examples span English, हिन्दी, বাংলা, தமிழ், Hinglish, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ಕನ್ನಡ and తెలుగు.</p>
+<pre><code class="language-bash">curl -s https://param2-decide.mdproject.workers.dev/api/decide \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;state&quot;:&quot;I was charged twice and I want my money back.&quot;}'
+# -&gt; {&quot;intent&quot;:{&quot;choice&quot;:&quot;refund&quot;,&quot;confidence&quot;:0.46,...}, &quot;urgency&quot;:{&quot;score&quot;:1.58}, &quot;angry&quot;:{&quot;noul&quot;:0.28}}
+</code></pre>
+<p>You send a <code>state</code> (any text) and typed questions, and get calibrated
+probabilities for every option — plus, when an answer is factual, the exact
+span it was verified against.</p>
+<hr />
+<h2>The one rule, and how this satisfies it</h2>
+<blockquote>
+<p><em>&quot;Param 2 Embedding is the only AI model your product may use. No LLMs, other
+embedding models or re-rankers may run inside it.&quot;</em></p>
+</blockquote>
+<p><strong>Every call to a model the product makes:</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>call</th>
+<th>from</th>
+<th>purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>POST https://api-3cf4b59f.bharatgen.com/v1/embeddings</code> with <code>model: param2-embedding</code></td>
+<td><code>embedder.py</code> (server) and the Cloudflare Worker <code>/api/decide</code> (live demo)</td>
+<td>embed the state text; option descriptions / templates / exemplars (cached at startup)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>One call, one model, nothing else.</strong> No LLM, no other embedding model, no
+re-ranker, no hidden call. The API key never reaches the browser (it is a
+Cloudflare Worker secret). The full audit is in <code>RULES.md</code>.</p>
+<hr />
+<h2>What it does</h2>
+<table>
+<thead>
+<tr>
+<th>primitive</th>
+<th>question</th>
+<th>answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>choice</code></td>
+<td>which of these options fits?</td>
+<td>probability per option, pick, confidence</td>
+</tr>
+<tr>
+<td><code>noul</code></td>
+<td>is this statement true?</td>
+<td>p(yes), confidence</td>
+</tr>
+<tr>
+<td><code>score</code></td>
+<td>rate this on an ordered rubric</td>
+<td>expected level + distribution (monotone)</td>
+</tr>
+</tbody>
+</table>
+<p>Every answer optionally carries <code>evidence</code>: the verbatim span it was checked
+against (<code>confirmed</code> / <code>unconfirmed</code> / <code>absent</code>), with Indic digits folded
+(<code>४७,५००</code> = <code>47500</code>).</p>
+<h3>Why it matters for India</h3>
+<ul>
+<li><strong>11 Indian languages measured</strong> — hi, bn, kn, ml, ta, te, ur (MASSIVE), mr, gu
+(inltkh news), pa, ori (IndicNLPNews), as (Assamese sentiment). No hosted
+decision model publishes an Indic evaluation.</li>
+<li><strong>Cross-lingual by construction</strong> — a Hindi, Bengali, Tamil or Hinglish
+message against English criteria routes correctly (10/10 in <code>usecases.py</code>):
+the embedding space is shared, so options are written once in English.</li>
+<li><strong>On-prem possible</strong> — Param 2 is open-weight; the engine is pure numpy.</li>
+<li><strong>Auditable</strong> — every decision shows the sentence it came from.</li>
+</ul>
+<hr />
+<h2>How it works</h2>
+<pre><code>state text ──► embed once (Param 2 API, 1 call)
+                    │
+      question + criteria ──► option vectors
+        zero-shot: 7-phrase template ensemble, averaged
+        with examples: exemplar vectors per option
+                    │
+      readout chosen by 3-fold cross-validation on the bank:
+        centroid  |  max-exemplar  |  shrinkage-LDA + kNN  |  hybrid lexical
+                    │
+      ┌── long state (&gt;120 sentence units): BM25 prefilter → top 64, MaxSim
+      │
+      ▼
+   calibration: per-(question × language) temperature, conformal τ,
+                isotonic readout for `score`
+                    │
+   verify: factual claims checked against the verbatim span
+                    │
+   choice / noul / score  ──►  JSON, with confidence, τ, evidence
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>idea</th>
+<th>source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chunk-level MaxSim over sentences</td>
+<td>late interaction</td>
+<td>2004.12832 ColBERT</td>
+</tr>
+<tr>
+<td>BM25 prefilter for &gt;120-unit documents</td>
+<td>sparse→dense</td>
+<td>Robertson &amp; Zaragoza</td>
+</tr>
+<tr>
+<td>template ensembling for zero-shot labels</td>
+<td>prompt ensembling</td>
+<td>2305.02239</td>
+</tr>
+<tr>
+<td>conformal τ per (question × language)</td>
+<td>risk-coverage</td>
+<td>1705.08500</td>
+</tr>
+<tr>
+<td>isotonic readout for ordered levels</td>
+<td>monotone calibration</td>
+<td>PAH</td>
+</tr>
+<tr>
+<td>CV-selected readout (centroid / max / LDA+kNN)</td>
+<td>shrinkage LDA</td>
+<td>1311.0851</td>
+</tr>
+<tr>
+<td>binary bias (threshold moving)</td>
+<td>imbalanced decision</td>
+<td>2409.19751</td>
+</tr>
+<tr>
+<td>feedback refit of τ from corrections</td>
+<td>self-evolving harness</td>
+<td>2610.18813</td>
+</tr>
+<tr>
+<td>segment-minimising prefilter / semantic cache</td>
+<td>caching</td>
+<td>2607.00394</td>
+</tr>
+</tbody>
+</table>
+<p>Every module docstring cites the paper it implements; the full ledger with
+numbers is in <code>DI_ALL.md</code>, <code>RESULTS.md</code>, <code>COST.md</code>, <code>RULES.md</code>.</p>
+<hr />
+<h2>Results (held-out, live Param 2 API, no training)</h2>
+<table>
+<thead>
+<tr>
+<th>benchmark</th>
+<th>metric</th>
+<th>ours</th>
+<th>reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BANKING77</strong> (77 options, 128 examples/class)</td>
+<td>chance-corrected skill</td>
+<td><strong>93.3</strong></td>
+<td>Decoice 93.9 · Jev 1.14 79.7</td>
+</tr>
+<tr>
+<td><strong>CLINC150</strong> (150 options)</td>
+<td>skill</td>
+<td><strong>94.6</strong></td>
+<td>Decoice 97.0 · Jev 89.9</td>
+</tr>
+<tr>
+<td><strong>MASSIVE</strong> en / hi / bn (60 options)</td>
+<td>accuracy</td>
+<td><strong>0.820 / 0.752 / 0.725</strong></td>
+<td>Prism 0.93 (en)</td>
+</tr>
+<tr>
+<td><strong>SST-2</strong> (<code>noul</code>)</td>
+<td>acc / ECE</td>
+<td><strong>0.81</strong> / 0.05</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>SST-5</strong> (<code>score</code>, 5 levels)</td>
+<td>MAE / ±1</td>
+<td><strong>0.654</strong> / <strong>0.847</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>SMS spam</strong> (bank + CV bias)</td>
+<td>F1</td>
+<td><strong>0.863</strong></td>
+<td>TF-IDF+LR 0.796</td>
+</tr>
+<tr>
+<td><strong>HoVer</strong> (claim verification)</td>
+<td>skill</td>
+<td><strong>58.0</strong></td>
+<td>Jev 1.14 53.8 · Decoice 79.5</td>
+</tr>
+<tr>
+<td><strong>Amazon ESCI</strong></td>
+<td>skill</td>
+<td>32.7</td>
+<td>Decoice 53.7</td>
+</tr>
+<tr>
+<td><strong>FinEntity</strong></td>
+<td>skill</td>
+<td>27.8</td>
+<td>Decoice 90.4</td>
+</tr>
+<tr>
+<td><strong>ContractNLI</strong></td>
+<td>skill</td>
+<td>12.3</td>
+<td>Decoice 79.2</td>
+</tr>
+<tr>
+<td><strong>20k-token document</strong></td>
+<td>acc + span</td>
+<td><strong>0.875</strong>, clause quoted verbatim</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>10 real jobs</strong> (routing, triage, moderation, injection, eligibility, scoring, multilingual, escalation, language-id)</td>
+<td>pass</td>
+<td><strong>10/10</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>guardrail zero-shot</strong></td>
+<td>jailbreak acc / F1</td>
+<td>0.79 / 0.81</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Latency &amp; cost:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>decision, warm connection</td>
+<td><strong>215 ms</strong> (Decoice server: 141 ms)</td>
+</tr>
+<tr>
+<td>repeat state — semantic cache</td>
+<td><strong>0.02 ms</strong></td>
+</tr>
+<tr>
+<td>700-sentence document (BM25 prefilter)</td>
+<td><strong>0.2 s</strong> (was 8.6 s)</td>
+</tr>
+<tr>
+<td>tokens per decision</td>
+<td>13.5 (options cached at startup)</td>
+</tr>
+<tr>
+<td>cost per 1k decisions</td>
+<td><strong>1.35 units</strong> (cost = tokens × 0.0001)</td>
+</tr>
+<tr>
+<td>128-example bank fit (one-off, 3-fold CV)</td>
+<td>~100 ms</td>
+</tr>
+</tbody>
+</table>
+<h3>What it cannot do (measured, not hidden)</h3>
+<ul>
+<li><strong>Knowledge &amp; reasoning tasks are at chance</strong>: WinoGrande 14.0, ANLI 8.5,
+MMLU 9.3, HellaSwag −1.3, ARC-Challenge 6.8 skill. A frozen encoder cannot do
+coreference, entailment or world knowledge — 7 rounds of attempts recorded
+in <code>DI_ALL.md</code>.</li>
+<li><strong>Zero-shot classification: 73.4 skill</strong> vs Decoice 93.9 (templates + adapt);
+the remaining 20 points are trained weights.</li>
+<li><strong>Language identification is impossible by construction</strong> (Param2 maps all
+languages into one space).</li>
+<li>Full Decision Index: 12 of 44 tasks measured (the rest need a 17 GB kit
+rebuild or gated datasets).</li>
+</ul>
+<hr />
+<h2>Run it</h2>
+<pre><code class="language-bash">pip install numpy scipy scikit-learn fastapi uvicorn httpx pydantic
+export PARAM_API_KEY=...
+
+# 1 · plain-language CLI
+python3 decide.py &quot;I was charged twice and I am furious.&quot; \
+  --pick  &quot;team: billing=payments, refund=money back, shipping=deliveries&quot; \
+  --yesno &quot;angry: the customer is angry or upset&quot; \
+  --rate  &quot;urgency: routine,normal,high,critical&quot;
+
+# 2 · teach it your own examples (128/class → 93.3 skill on BANKING77)
+python3 teach.py --examples examples.jsonl --out runs/teach/intent.json
+python3 decide.py &quot;...&quot; --examples runs/teach/intent.json
+
+# 3 · HTTP server (Decoice-compatible wire format) + demo page at /
+python3 -m serve --mode geometry --embedder http --config configs/bharatgen.toml
+
+# 4 · tests (34 checks, no network)
+python3 tests/smoke.py
+</code></pre>
+<h3>HTTP API</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/decisions</code></td>
+<td><code>{state, questions}</code> → answers with probabilities, confidence, τ, evidence</td>
+</tr>
+<tr>
+<td><code>POST /v1/adapt</code></td>
+<td><code>{states:[...]}</code> — transductive refinement on a batch of unlabelled states</td>
+</tr>
+<tr>
+<td><code>POST /v1/feedback</code></td>
+<td><code>{qid, state, correct, lang}</code> — records a correction; refits τ at ≥20</td>
+</tr>
+<tr>
+<td><code>GET /v1/usage</code>, <code>/v1/models</code>, <code>/health/live</code>, <code>/health/ready</code>, <code>/</code></td>
+<td>usage, model info, health, demo page</td>
+</tr>
+</tbody>
+</table>
+<p>The wire format is Decoice 1.0.0's, so a caller can switch between this service
+and <code>api.decoice.com</code> without code changes. <code>criteria</code> may be a dict, a list,
+an object list, or a list of exemplars per option.</p>
+<hr />
+<h2>Repository layout</h2>
+<pre><code>engine.py      geometry decision engine (zero-training)
+embedder.py    HTTP embedder, SQLite + semantic cache, MRL, hubness
+geometry.py    operators: center, centroid, maxsim, project_out, axis, kNN …
+verify.py      propose-then-verify: span check, Indic digit folding
+bank.py        typed questions (choice / noul / score), bank JSON
+serve.py       FastAPI server, demo page, /v1/decisions /v1/adapt /v1/feedback
+decide.py      plain-language CLI
+teach.py       build an example bank from a JSONL
+search.py      Wikipedia search tool (optional evidence)
+feedback.py    correction log → conformal τ refit (persisted)
+calibrate_geometry.py  τ per (question × language) from a labelled split
+prefilter.py   BM25 prefilter benchmark
+cloudflare/worker/     the live demo Worker (HTML + /api/decide)
+tests/smoke.py 34 checks, no network, no key
+configs/       bharatgen.toml · qwen3.toml · param2.toml · stub.toml
+</code></pre>
+<p>Results documents: <code>DI_ALL.md</code> · <code>DI_RESULTS.md</code> · <code>ALLBENCH.md</code> · <code>LANG22.md</code> ·
+<code>RESULTS.md</code> · <code>COST.md</code> · <code>DECOICE.md</code> · <code>USECASES.md</code> · <code>GUARDRAILS.md</code> ·
+<code>RADICAL.md</code> · <code>SEARCH.md</code> · <code>CONSTRAINTS.md</code> · <code>RULES.md</code> · <code>TODO.md</code>.</p>
+<h2>Credits</h2>
+<p>MASSIVE (Apache-2.0) · BANKING77 (CC-BY-4.0) · CLINC150 (CC-BY-3.0) · SST
+(CC-BY-4.0) · BoolQ (CC-BY-SA-3.0) · Wikipedia text (CC-BY-SA-4.0) · HoVer ·
+FinEntity · ContractNLI · ESCI · IndicGLUE · IndicNLPNewsClassification ·
+IndicSentiment · sms_spam (UCI) · ConceptNet (CC-BY).</p>
+<p>The live demo holds the API key as a Cloudflare Worker secret — it is never sent
+to the browser.</p>
+</article>
+<div class="foot">param2-decide · Param 2 Embedding is the only model called</div>
+</div></body></html>

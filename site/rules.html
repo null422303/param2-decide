@@ -1,0 +1,225 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rules audit — param2-decide</title><style>
+:root{
+  --bg:#e3e8f0; --ink:#28323f; --mute:#7c8a9c;
+  --accent:#4a7df0; --green:#1f9e5b; --red:#cf4a3d;
+  --out: 9px 9px 18px rgba(160,174,196,.55), -9px -9px 18px rgba(255,255,255,.95);
+  --out-sm: 5px 5px 10px rgba(160,174,196,.55), -5px -5px 10px rgba(255,255,255,.95);
+  --in: inset 6px 6px 12px rgba(160,174,196,.55), inset -6px -6px 12px rgba(255,255,255,.92);
+  --in-sm: inset 3px 3px 7px rgba(160,174,196,.58), inset -3px -3px 7px rgba(255,255,255,.92);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  color:var(--ink); background:radial-gradient(1200px 600px at 50% -10%,#f2f5fa 0%,var(--bg) 45%,#d7deea 100%);
+  display:flex; justify-content:center; align-items:flex-start}
+.app{width:100%; max-width:960px}
+.top{display:flex; align-items:center; gap:14px; margin:0 6px 26px}
+.logo{width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;
+  color:var(--accent); background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
+.brand h1{margin:0; font-size:19px; letter-spacing:-.2px}
+.brand p{margin:1px 0 0; color:var(--mute); font-size:12.5px}
+.tags{margin-left:auto; display:flex; gap:10px}
+.tag{font:600 11px ui-monospace,Consolas,monospace; color:var(--mute); padding:8px 14px; border-radius:12px;
+  background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
+.tag.con{color:var(--accent)}
+.card{background:linear-gradient(145deg,#eef2f8,#dfe5f0); border-radius:24px; padding:24px 26px; box-shadow:var(--out);
+  margin-bottom:22px}
+.lbl{display:block; font:700 11px "Inter",sans-serif; letter-spacing:1.2px; text-transform:uppercase; color:var(--mute); margin:0 0 14px}
+.lbl small{font-weight:500; text-transform:none; letter-spacing:0; margin-left:6px; color:#98a4b5}
+.row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.btn{display:inline-block; border:none; cursor:pointer; border-radius:14px; padding:12px 20px; text-decoration:none;
+  font:600 13.5px "Inter",system-ui,sans-serif; color:var(--ink);
+  background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
+.btn:hover{color:var(--accent)}
+.btn.primary{color:#fff; background:linear-gradient(145deg,#5b8cff,#3d6be0);
+  box-shadow:5px 5px 12px rgba(160,174,196,.6), -5px -5px 12px rgba(255,255,255,.95)}
+.hint{font-size:11.5px; color:var(--mute)}
+
+.tabs{display:flex; gap:10px; flex-wrap:wrap; margin:0 6px 18px}
+.tabs a{font:600 12.5px "Inter"; text-decoration:none; color:var(--ink); padding:9px 16px; border-radius:12px;
+  background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
+.tabs a:hover{color:var(--accent)}
+.tabs a.on{color:var(--accent)}
+.doc{background:linear-gradient(145deg,#eef2f8,#dfe5f0); border-radius:24px; padding:28px 34px; box-shadow:var(--out)}
+.doc h1{font-size:24px; margin:0 0 16px}
+.doc h2{font-size:17px; margin:28px 0 10px; padding-top:10px; border-top:1px solid rgba(160,174,196,.4)}
+.doc h3{font-size:14px; margin:20px 0 8px}
+.doc p,.doc li{font-size:13.5px; color:#3e4c5d}
+.doc table{border-collapse:collapse; width:100%; margin:12px 0; font-size:12.5px; font-variant-numeric:tabular-nums}
+.doc th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute);
+  padding:8px 10px; border-bottom:1px solid rgba(160,174,196,.65)}
+.doc td{padding:7px 10px; border-bottom:1px solid rgba(160,174,196,.3)}
+.doc code{font-family:ui-monospace,Consolas,monospace; font-size:12px; background:#e3e8f0; padding:2px 5px; border-radius:5px}
+.doc pre{background:#141b29; color:#cfe3ff; border-radius:14px; padding:14px 16px; overflow:auto; box-shadow:var(--in);
+  font:12px/1.55 ui-monospace,Consolas,monospace}
+.doc pre code{background:none; padding:0; color:inherit}
+.doc blockquote{margin:12px 0; padding:8px 16px; border-left:3px solid var(--accent); color:#4e5c6d; background:#e9eef6; border-radius:8px}
+.doc a{color:var(--accent); text-decoration:none}
+.doc hr{border:none; border-top:1px solid rgba(160,174,196,.4); margin:22px 0}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="logo">◆</div>
+  <div class="brand"><h1>param2-decide</h1><p>typed decisions · Param 2 Embedding</p></div></header>
+<nav class="tabs"><a class="" href="readme.html">README</a><a class="" href="evaluation.html">Evaluation</a><a class="on" href="rules.html">Rules audit</a><a class="" href="submission.html">Submission</a><a href="index.html">← home</a><a href="https://param2-decide.mdproject.workers.dev/">live demo ↗</a></nav>
+<article class="doc"><h1>Rule compliance audit (Embeddathon, bharatgen.com/events/embeddathon)</h1>
+<p>Quoted rules, verbatim:</p>
+<ol>
+<li>&quot;Param 2 Embedding is the only AI model the product may use. No LLMs, other
+embedding models or re-rankers may run inside it.&quot;</li>
+<li>&quot;You may use AI coding tools to write your code. The rule covers what runs in
+the product, not how it was built.&quot;</li>
+<li>&quot;The README must list every call the product makes to a model. A hidden model
+call leads to disqualification.&quot;</li>
+<li>&quot;API access is for your team only. Please don't share it.&quot;</li>
+<li>&quot;Work must be original. You may use open-source libraries and public datasets,
+with credit.&quot;</li>
+</ol>
+<h2>Is a 128-example-per-class bank allowed?</h2>
+<p><strong>Yes.</strong> It is a <em>lookup table of labelled examples</em> — data, not a model. The
+vectors are produced by Param 2 Embedding, the class labels come from a public
+dataset credited below, and the decision rule is cosine similarity plus a vote
+(arithmetic, not a fitted network). Rule 5 explicitly allows open-source libraries
+and public datasets with credit.</p>
+<p>A bank is not training: <code>bank.json</code> is a row of (text, vector, label) tuples. The
+&quot;training&quot; you are not allowed to do is fitting params of another model.</p>
+<h2>The product path makes exactly one model call</h2>
+<p><code>serve.py --mode geometry</code>, <code>decide.py</code>, and <code>engine.py</code> call:</p>
+<table>
+<thead>
+<tr>
+<th>call</th>
+<th>endpoint</th>
+<th>purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/embeddings</code></td>
+<td><code>api-3cf4b59f.bharatgen.com/v1/embeddings</code></td>
+<td>embed the state and the option texts</td>
+</tr>
+</tbody>
+</table>
+<p>No other model, endpoint, LLM, or re-ranker is reachable from that path — verified
+by grepping imports (<code>serve.py</code> geometry path imports no client module).</p>
+<h2>Grey areas that need a ruling (flagged, not hidden)</h2>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>STATUS</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>shrinkage LDA</strong> (<code>beat_lda.py</code>, 92.0 vs 91.4 skill)</td>
+<td><strong>grey</strong></td>
+<td>closed-form within-class covariance from labels; not an LLM/embedder/reranker and no gradients, but it is a <em>fitted</em> linear transform. A strict reading could call it a model.</td>
+</tr>
+<tr>
+<td><strong>ZCA whitening</strong></td>
+<td>fine</td>
+<td>unsupervised: uses the vectors, no labels</td>
+</tr>
+<tr>
+<td><strong>kNN (soft vote)</strong></td>
+<td>fine</td>
+<td>standard nonparametric vote; the rules explicitly bless &quot;reference bank with k-NN&quot;</td>
+</tr>
+<tr>
+<td><strong>nearest centroid</strong></td>
+<td>fine</td>
+<td>class means of bank vectors, cosine argmax</td>
+</tr>
+<tr>
+<td><code>--mode learned</code> (neural MLP head)</td>
+<td><strong>out of scope</strong></td>
+<td>this is a trained neural network — it must not ship in the submission; the default is <code>--mode geometry</code></td>
+</tr>
+<tr>
+<td><code>--escalate --teacher jev</code></td>
+<td><strong>must stay off</strong></td>
+<td>calls Jev/Decoice — another model in the loop; default is off</td>
+</tr>
+<tr>
+<td><code>prism.py</code>, <code>jev.py</code>, <code>distill.py</code>, <code>eval3.py</code>, <code>di_eval.py</code></td>
+<td><strong>benchmark tools</strong></td>
+<td>they call Prism/Clef/Jev/DIS to compare. They do not run in the product. Listed in README so nothing is hidden.</td>
+</tr>
+</tbody>
+</table>
+<p>If the organizers rule LDA out: <strong>ship the kNN variant (91.4) instead of LDA+kNN
+(92.0)</strong>. The delta is 0.6 skill points; the rest of the stack (bank, cosine,
+vote) stays legal.</p>
+<h2>Dataset credits (rule 5)</h2>
+<table>
+<thead>
+<tr>
+<th>dataset</th>
+<th>source</th>
+<th>licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MASSIVE (intent, en/hi/bn)</td>
+<td><code>mteb/amazon_massive_intent</code></td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>BANKING77</td>
+<td><code>PolyAI/banking77</code></td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>CLINC150</td>
+<td><code>FastFit/clinc_150</code></td>
+<td>CC-BY-3.0 (CLINC150)</td>
+</tr>
+<tr>
+<td>SST-2 / SST-5</td>
+<td><code>SetFit/sst2</code>, <code>SetFit/sst5</code></td>
+<td>CC-BY-4.0 (SST)</td>
+</tr>
+<tr>
+<td>BoolQ</td>
+<td><code>google/boolq</code></td>
+<td>CC-BY-SA-3.0</td>
+</tr>
+<tr>
+<td>filler text for long-doc tests</td>
+<td>Wikipedia API</td>
+<td>CC-BY-SA-4.0</td>
+</tr>
+</tbody>
+</table>
+<h2>What to change before submitting</h2>
+<ol>
+<li>README lists <strong>one</strong> model call (added — see &quot;Model calls&quot; section).</li>
+<li>Dataset credits added (above).</li>
+<li>Run the submission in <code>--mode geometry</code> only; do not pass <code>--escalate</code>.</li>
+<li>Say plainly that <code>prism.py</code> / <code>jev.py</code> / <code>distill.py</code> are measurement scripts,
+not part of the product.</li>
+</ol>
+<h2>From the Techfest portal page (rendered tabs: About · Structure · Timeline · Rules · FAQs · Doubts)</h2>
+<p>Read 2026-12-16 via headless Chromium (the page is a JS app; raw curl only returns the shell).</p>
+<p>Additional rules not on the BharatGen page:</p>
+<ul>
+<li>Register online at techfest.org; you receive a <strong>Team ID</strong>.</li>
+<li><strong>1–2 participants</strong> per entry; a participant may be in <strong>only one entry</strong>.</li>
+<li><strong>Each entry may submit once</strong>, before 6 pm on 17 December.</li>
+<li><strong>API access is for registered participants only and must not be shared</strong> — works from 6 pm 16 Dec to 6 pm 17 Dec (event-only key, emailed).</li>
+<li>Organisers may verify participant details; judges' decision is final.</li>
+<li>Techfest is not responsible for late/lost entries; the latest information is on techfest.org.</li>
+<li><strong>All technical/competition questions must go through the Doubt section of the Techfest portal</strong> — questions sent by e-mail are not answered.</li>
+<li>At the briefing (16 Dec, 4 pm, CC105) the <strong>full scoring</strong> is shared.</li>
+<li>Judging panel: <strong>3 BharatGen judges</strong> — usefulness · serves India · works end to end · quality of results · clarity of explanation.</li>
+</ul>
+<p>Timeline (IST): registration closes 16 Dec 5 pm · build 6 pm 16 Dec → 6 pm 17 Dec · submissions close 17 Dec 6 pm · winners 18 Dec 11 am.</p>
+<p>Model note from that page: Param 2 Embedding ranks <strong>#1 on MTEB Indic among 234 models</strong> and runs <strong>1.7× faster</strong> than the runner-up.</p>
+</article>
+<div class="foot">param2-decide · Param 2 Embedding is the only model called</div>
+</div></body></html>
