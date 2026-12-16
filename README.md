@@ -6,7 +6,7 @@ training, no weights.**
 Live demo: **https://param2-decide.mdproject.workers.dev** — a neumorphic soft-UI page
 (extruded surfaces, inset inputs, a dark readout screen) with the working demo,
 **15 one-click examples in 9 languages**, the full results table, the 11-language
-table, the method list and honest limits on one page. हिन्दी, বাংলা, தமிழ், मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ಕನ್ನಡ, తెలుగు, Hinglish).
+table, the method list and honest limits on one page. The examples span English, हिन्दी, বাংলা, தமிழ், Hinglish, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ಕನ್ನಡ and తెలుగు.
 
 ```bash
 curl -s https://param2-decide.mdproject.workers.dev/api/decide \
