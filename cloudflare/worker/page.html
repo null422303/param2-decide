@@ -3,338 +3,445 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>param2-decide.exe</title>
+<title>param2-decide — typed decisions</title>
 <style>
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0;
-    background: #008080;
-    background-image:
-      repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 2px, transparent 2px 6px);
-    font-family: "Tahoma", "MS Sans Serif", "Segoe UI", Verdana, sans-serif;
-    font-size: 12px;
-    color: #000;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 28px 12px 60px;
-    min-height: 100vh;
-  }
+/* ───────────────────────── Y2K design tokens ───────────────────────── */
+:root{
+  --bg1:#0d8f8f; --bg2:#075757;
+  --pl1:#f4f2ec; --pl2:#e6e3db; --pl3:#d3d0c6;
+  --edge:#9b9a93; --edge-d:#6f6e68;
+  --ink:#17222c; --ink-2:#41505e; --mute:#6d7b88;
+  --aqua-1:#bfe0ff; --aqua-2:#4d9df3; --aqua-3:#0f62d0; --aqua-4:#0a3b85;
+  --gel-1:#d2ffc2; --gel-2:#5fd94f; --gel-3:#24a52e; --gel-4:#0e6b17;
+  --red-1:#ffb0a8; --red-2:#e0453a; --red-3:#9c1a12;
+  --lcd-bg:#0a2a12; --lcd-fg:#8cff7a;
+  --ui:"Verdana","Segoe UI",Tahoma,Geneva,sans-serif;
+  --hd:"Trebuchet MS","Segoe UI",Tahoma,sans-serif;
+  --mono:"Consolas","Courier New",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0; padding:30px 14px 46px;
+  font:13px/1.45 var(--ui); color:var(--ink);
+  background:
+    radial-gradient(1100px 520px at 50% -12%, var(--bg1) 0%, #0a7676 42%, var(--bg2) 100%);
+  display:flex; justify-content:center; align-items:flex-start;
+}
+/* dithered retro desktop */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay;
+}
+.win{
+  position:relative; z-index:1; width:100%; max-width:1040px;
+  border-radius:12px;
+  background:linear-gradient(180deg,var(--pl1) 0%,var(--pl2) 55%,var(--pl3) 100%);
+  border:1px solid var(--edge-d);
+  box-shadow:
+    inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.12),
+    0 2px 0 #56554f, 0 6px 14px rgba(0,0,0,.35), 0 30px 70px rgba(0,0,0,.45);
+  overflow:hidden;
+}
 
-  .win {
-    width: 860px;
-    max-width: 100%;
-    background: #c0c0c0;
-    border: 2px solid;
-    border-color: #dfdfdf #808080 #808080 #dfdfdf;
-    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #404040, 6px 6px 0 rgba(0,0,0,.35);
-    padding: 3px;
-  }
-  .titlebar {
-    display: flex; align-items: center; gap: 6px;
-    background: linear-gradient(90deg, #000080, #1084d0);
-    color: #fff; font-weight: bold; padding: 3px 4px 3px 6px;
-    user-select: none;
-  }
-  .titlebar .ico { width: 16px; height: 16px; background: linear-gradient(135deg,#ffd700,#ff8c00);
-    border: 1px solid #000; display:inline-flex; align-items:center; justify-content:center; font-size: 10px; }
-  .titlebar .name { flex: 1; letter-spacing: .2px; }
-  .tbtn {
-    width: 18px; height: 16px; font-size: 10px; line-height: 1;
-    background: #c0c0c0; color: #000;
-    border: 2px solid; border-color: #dfdfdf #808080 #808080 #dfdfdf;
-    cursor: pointer; padding: 0;
-  }
-  .tbtn:active { border-color: #808080 #dfdfdf #dfdfdf #808080; }
+/* ───────────── titlebar ───────────── */
+.tbar{
+  display:flex; align-items:center; gap:10px; padding:10px 14px;
+  background:linear-gradient(180deg,#ffffff 0%,#e2edfa 42%,#b9d1ee 52%,#93b6de 100%);
+  border-bottom:1px solid #7f97b3;
+  box-shadow:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.08);
+  user-select:none;
+}
+.dots{display:flex; gap:7px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.35);
+  box-shadow:inset 0 3px 3px rgba(255,255,255,.9), inset 0 -3px 4px rgba(0,0,0,.2), 0 1px 0 rgba(255,255,255,.7)}
+.dots .r{background:radial-gradient(circle at 50% 26%,#ffc4bd,#e03d31 62%,#8f160f)}
+.dots .y{background:radial-gradient(circle at 50% 26%,#fff0b0,#f0b400 62%,#a97a00)}
+.dots .g{background:radial-gradient(circle at 50% 26%,#c8ffb8,#2fb63a 62%,#14681b)}
+.tt{flex:1; min-width:0; font-family:var(--hd); font-weight:700; font-size:13.5px; color:#12375f;
+  letter-spacing:.1px; text-shadow:0 1px 0 rgba(255,255,255,.9); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tt small{font-weight:400; color:#46688e; margin-left:8px; font-size:12px}
+.tag{
+  font:700 9.5px/1 var(--hd); letter-spacing:.7px; text-transform:uppercase;
+  padding:4px 9px; border-radius:999px; color:#fff; white-space:nowrap;
+  border:1px solid rgba(0,0,0,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 1px 1px rgba(0,0,0,.3);
+}
+.tag.blue{background:linear-gradient(180deg,#8fc4ff,#1668d6 52%,#0c48a0); border-color:#0a3b85}
+.tag.green{background:linear-gradient(180deg,#7ecb7a,#2a9d31 52%,#197a20); border-color:#14681b}
 
-  .menubar {
-    display: flex; gap: 14px; padding: 2px 6px; border-bottom: 1px solid #808080;
-    background: #c0c0c0; font-size: 11px;
-  }
-  .menubar span { cursor: default; padding: 0 3px; }
-  .menubar span:hover { background: #000080; color: #fff; }
+/* ───────────── layout ───────────── */
+.content{padding:15px; display:flex; flex-direction:column; gap:12px}
+.top{display:grid; grid-template-columns:1.4fr .8fr; gap:12px}
+.top > *{min-width:0}
+.res-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+@media (max-width:880px){
+  .top{grid-template-columns:1fr}
+  .res-grid{grid-template-columns:1fr}
+}
 
-  .body { padding: 10px; }
+/* ───────────── panel ───────────── */
+.panel{
+  background:linear-gradient(180deg,#fbfaf7,#efece4);
+  border:1px solid var(--edge); border-radius:9px;
+  box-shadow:inset 0 1px 0 #fff, 0 1px 0 rgba(255,255,255,.7), 0 3px 6px rgba(0,0,0,.18);
+  padding:13px 14px 14px;
+}
+.ph{
+  display:flex; align-items:center; gap:8px; margin:0 0 10px;
+  font:700 10.5px var(--hd); letter-spacing:1px; text-transform:uppercase; color:#3c4b5c;
+}
+.ph .n{
+  width:18px;height:18px;border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  font:700 10px var(--hd); color:#fff;
+  background:linear-gradient(180deg,#8fc4ff,#1668d6 55%,#0c48a0);
+  border:1px solid #0a3b85; box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+}
 
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
-  .col-main { flex: 1 1 380px; min-width: 300px; }
-  .col-side { flex: 0 0 250px; min-width: 220px; }
+/* ───────────── composer ───────────── */
+textarea{
+  width:100%; min-height:118px; resize:vertical;
+  font:14px/1.55 var(--mono); color:#0e1f2b;
+  padding:12px 13px; border-radius:7px;
+  border:1px solid #8694a3;
+  background:linear-gradient(180deg,#fdfeff,#edf2f7);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.22), inset 0 -1px 0 #fff;
+  outline:none; display:block;
+}
+textarea:focus{border-color:#2f7fe0; box-shadow:inset 0 2px 6px rgba(0,0,0,.22), 0 0 0 3px rgba(74,163,255,.38)}
+.meta{display:flex; justify-content:space-between; gap:10px; margin-top:7px; font-size:11px; color:var(--mute)}
+.acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px}
 
-  fieldset {
-    border: 1px solid #808080; box-shadow: 1px 1px 0 #fff;
-    margin: 0 0 10px; padding: 8px 10px 10px;
-  }
-  legend { font-weight: bold; padding: 0 4px; font-size: 11px; }
+/* ───────────── aqua gel buttons ───────────── */
+.btn{
+  position:relative; display:inline-flex; align-items:center; gap:6px;
+  height:34px; padding:0 16px; border-radius:17px; cursor:pointer;
+  font:600 12.5px var(--ui); color:#fff; border:1px solid var(--aqua-4);
+  background:linear-gradient(180deg,var(--aqua-1) 0%,var(--aqua-2) 40%,var(--aqua-3) 52%,#2b82e6 86%,#1150a8 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 3px rgba(0,0,0,.18), 0 2px 3px rgba(0,0,0,.3);
+  text-shadow:0 1px 1px rgba(0,0,0,.35); white-space:nowrap;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px); box-shadow:inset 0 3px 5px rgba(0,0,0,.35)}
+.btn.primary{border-color:var(--gel-4); padding:0 20px;
+  background:linear-gradient(180deg,var(--gel-1) 0%,var(--gel-2) 38%,var(--gel-3) 52%,#41cc4f 86%,#178223 100%);}
+.btn.ghost{color:#22364d; text-shadow:none; border-color:#8d99a6;
+  background:linear-gradient(180deg,#fff 0%,#e9eef4 45%,#d5dde6 55%,#eff4f9 100%);
+  box-shadow:inset 0 1px 0 #fff, 0 2px 3px rgba(0,0,0,.2)}
+.btn[disabled]{opacity:.55; cursor:wait}
 
-  /* inset panels */
-  .groove { border: 2px solid; border-color: #808080 #fff #fff #808080; padding: 6px; background: #c0c0c0; }
+/* ───────────── LCD ───────────── */
+.lcd{
+  border-radius:7px; padding:10px 12px; border:1px solid #0a3b17;
+  background:linear-gradient(180deg,#0d3217,#03140a);
+  box-shadow:inset 0 3px 9px rgba(0,0,0,.85), 0 1px 0 #fff;
+  font-family:var(--mono); color:var(--lcd-fg); text-shadow:0 0 8px rgba(96,255,96,.7);
+}
+.lcd .row{display:flex; justify-content:space-between; font:700 11px var(--mono); letter-spacing:.8px; opacity:.85}
+.lcd pre{margin:7px 0 0; font:700 12.5px/1.5 var(--mono); white-space:pre-wrap; min-height:66px}
+.lcd .dim{color:#3d8a44; text-shadow:none}
+.led{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px;
+  background:#25d32b; box-shadow:0 0 6px #25d32b, inset 0 1px 0 rgba(255,255,255,.6)}
+.led.busy{background:#ffd24a; box-shadow:0 0 8px #ffd24a; animation:pulse .7s infinite alternate}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
 
-  textarea, input, select {
-    font-family: "Courier New", monospace; font-size: 13px;
-    border: 2px solid; border-color: #808080 #fff #fff #808080;
-    background: #fff; padding: 6px; width: 100%;
-  }
-  textarea:focus { outline: 1px dotted #000; }
+/* ───────────── result cards ───────────── */
+.card{
+  background:linear-gradient(180deg,#fff,#f1f3f7);
+  border:1px solid #9aa6b3; border-radius:9px; padding:11px 12px 12px;
+  box-shadow:inset 0 1px 0 #fff, 0 2px 4px rgba(0,0,0,.16);
+}
+.card .hd{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:9px}
+.card .k{font:700 10px var(--hd); letter-spacing:1px; text-transform:uppercase; color:#5a6a7a}
+.card .v{font:700 14px var(--mono); color:var(--aqua-3)}
+.card .v.yes{color:var(--gel-4)} .card .v.no{color:var(--red-3)}
+.bar{display:grid; grid-template-columns:70px 1fr 36px; gap:6px; align-items:center; margin:4px 0; font-size:11.5px}
+.bar .l{text-align:right; color:#33424f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bar .t{height:12px; border-radius:6px; background:#dfe5ec; box-shadow:inset 0 2px 3px rgba(0,0,0,.25); padding:1px}
+.bar .f{height:100%; width:0; border-radius:5px; transition:width .55s cubic-bezier(.15,.8,.2,1);
+  background:linear-gradient(180deg,#a9d2ff 0%,#4d9df3 45%,#1c6fd6 60%,#3a86e8 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+.bar.win .f{background:linear-gradient(180deg,var(--gel-1) 0%,var(--gel-2) 45%,var(--gel-3) 60%,#41cc4f 100%)}
+.bar.win .l{font-weight:700; color:var(--gel-4)}
+.bar .n{text-align:right; font:700 11.5px var(--mono); color:#20364d}
 
-  /* classic raised button with a glossy Y2K highlight */
-  .btn {
-    font-family: Tahoma, sans-serif; font-size: 12px; font-weight: bold;
-    background: linear-gradient(#f6f6f6, #c0c0c0 48%, #a0a0a0 52%, #d8d8d8);
-    border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff;
-    padding: 5px 14px; cursor: pointer; color: #000;
-    box-shadow: inset 0 1px 0 #fff;
-  }
-  .btn:hover { background: linear-gradient(#ffffff, #d0d0d0 48%, #b0b0b0 52%, #ececec); }
-  .btn:active { border-color: #404040 #ffffff #ffffff #404040; transform: translateY(1px); }
-  .btn.primary { background: linear-gradient(#9fe89f, #3aa93a 48%, #2d852d 52%, #56c556); color: #fff; text-shadow: 1px 1px 0 #1d5a1d; }
-  .btn.primary:hover { background: linear-gradient(#b8f2b8, #48b848 48%, #369236 52%, #6cd56c); }
-  .btn:disabled { opacity:.5; cursor: wait; }
+/* urgency gauge */
+.gauge{position:relative; height:26px; margin:6px 0 4px; border-radius:6px;
+  background:linear-gradient(90deg,#d9ecd9 0%,#f4f0bf 45%,#f6d2bb 75%,#f0b0a6 100%);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.28)}
+.gauge .seg{position:absolute; top:0; bottom:0; width:1px; background:rgba(0,0,0,.14)}
+.gauge .ndl{position:absolute; top:-2px; bottom:-2px; width:4px; margin-left:-2px; border-radius:2px;
+  background:#101d2a; box-shadow:0 0 0 1px rgba(255,255,255,.9), 0 1px 2px rgba(0,0,0,.5);
+  transition:left .55s cubic-bezier(.15,.8,.2,1)}
+.gauge-lb{display:flex; justify-content:space-between; font:600 10px var(--mono); color:#6c7d8d; white-space:nowrap}
 
-  .examples { display: flex; flex-wrap: wrap; gap: 5px; }
-  .chip {
-    border: 2px solid; border-color: #fff #808080 #808080 #fff;
-    background: #dcdcdc; padding: 3px 8px; cursor: pointer; font-size: 11px;
-    font-family: Tahoma, sans-serif; white-space: nowrap;
-  }
-  .chip:hover { background: #eaeaea; }
-  .chip:active { border-color: #808080 #fff #fff #808080; }
-  .chip .flag { margin-right: 4px; }
+/* noul big vote */
+.vote{display:flex; align-items:baseline; gap:10px; margin:4px 0 2px}
+.vote .big{font:700 30px/1 var(--mono); letter-spacing:1px}
+.vote .big.yes{color:var(--gel-4)} .vote .big.no{color:var(--red-3)}
+.vote .say{font-size:11px; color:var(--mute)}
 
-  /* LCD readout */
-  .lcd {
-    font-family: "Courier New", monospace; font-weight: bold; font-size: 13px;
-    color: #7dff7d; background: #0b2a0b; border: 2px solid;
-    border-color: #303030 #d0d0d0 #d0d0d0 #303030;
-    padding: 5px 8px; text-shadow: 0 0 6px #2cff2c; letter-spacing: .5px;
-    min-height: 26px; display: flex; justify-content: space-between; align-items: center;
-  }
+/* ───────────── example chips ───────────── */
+.chips{display:flex; flex-wrap:wrap; gap:7px}
+.chip{
+  display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px;
+  border-radius:15px; cursor:pointer; font:600 11.5px var(--ui); color:#22303d;
+  border:1px solid #98a5b3;
+  background:linear-gradient(180deg,#fff 0%,#eef3f8 48%,#dde5ed 52%,#f4f8fb 100%);
+  box-shadow:inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.2);
+}
+.chip:hover{border-color:#2f7fe0; color:var(--aqua-3); transform:translateY(-1px)}
+.chip:active{transform:translateY(1px)}
+.chip .fl{font-size:12px; line-height:1}
+.chip.lng{border-color:#b39cd8; background:linear-gradient(180deg,#fff,#f3edfc 48%,#e5d9f7 52%,#f9f5ff 100%)}
 
-  .result { margin-bottom: 12px; }
-  .result h3 { margin: 0 0 4px; font-size: 12px; display: flex; justify-content: space-between; }
-  .result h3 .pick { color: #000080; }
-  .barline { display: flex; align-items: center; gap: 6px; margin: 2px 0; font-size: 11px; }
-  .barline .lbl { width: 92px; text-align: right; color: #202020; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .barline .pct { width: 42px; text-align: right; font-family: "Courier New", monospace; font-weight: bold; }
-  .track {
-    flex: 1; height: 14px; border: 2px solid; border-color: #808080 #fff #fff #808080;
-    background: #fff; padding: 1px;
-  }
-  .fill {
-    height: 100%;
-    background: linear-gradient(#4b7bec, #003cbb);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
-    transition: width .45s cubic-bezier(.2,.8,.2,1);
-    width: 0;
-  }
-  .barline.win .fill { background: linear-gradient(#7bd88f, #177a17); }
-  .barline.win .lbl { font-weight: bold; }
+/* history */
+.hist{max-height:132px; overflow:auto; font-size:11.5px}
+.hist .h{display:flex; gap:8px; padding:4px 2px; border-bottom:1px dotted #b8c2cc; cursor:pointer; align-items:baseline}
+.hist .h:hover{background:#eef4fb}
+.hist .h b{color:var(--aqua-3); white-space:nowrap}
+.hist .h span{color:#4d5b68; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
+.hist .empty{color:#7b8794}
 
-  .gauge { display:flex; align-items:center; gap:8px; }
-  .gauge .track { flex:1; }
-  .gauge .fill.hot { background: linear-gradient(#ff7b7b, #b30000); }
+/* ───────────── status bar ───────────── */
+.status{
+  display:flex; gap:8px; padding:8px 14px;
+  background:linear-gradient(180deg,#e0ddd4,#cbc8bf); border-top:1px solid #8f8c84;
+  font-size:11px; color:#3b3933;
+}
+.status span{border:1px solid #a6a299; border-radius:4px; padding:2px 9px; background:#f1efea;
+  box-shadow:inset 0 1px 0 #fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.status .grow{flex:1}
 
-  .status {
-    display: flex; justify-content: space-between; gap: 12px;
-    border-top: 1px solid #808080; padding: 3px 6px; font-size: 11px;
-    background: #c0c0c0;
-  }
-  .status span { border: 1px solid; border-color: #808080 #fff #fff #808080; padding: 1px 6px; flex: 1; }
-
-  .tiny { font-size: 11px; color: #202020; }
-  .hint { font-size: 11px; color: #303030; }
-  a { color: #0000c0; }
-
-  @media (max-width: 700px) { .col-side { flex: 1 1 100%; } body { padding-top: 10px; } }
+.hint{font-size:11px; color:var(--mute)}
 </style>
 </head>
 <body>
 
 <div class="win">
-  <div class="titlebar">
-    <span class="ico">◆</span>
-    <span class="name">param2-decide.exe — typed decisions on Param 2 Embedding</span>
-    <button class="tbtn" title="minimize">_</button>
-    <button class="tbtn" title="maximize">□</button>
-    <button class="tbtn" title="close">✕</button>
-  </div>
-  <div class="menubar">
-    <span>File</span><span>Edit</span><span>View</span><span>Help</span>
+  <!-- title bar -->
+  <div class="tbar">
+    <div class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="tt">param2-decide.exe<small>typed decisions · Param 2 Embedding</small></div>
+    <span class="tag blue">1 model call</span>
+    <span class="tag green">no LLM</span>
   </div>
 
-  <div class="body">
-    <div class="row">
-      <div class="col-main">
-        <fieldset>
-          <legend>1 · Your message</legend>
-          <textarea id="state" rows="4" placeholder="Type a customer message, a document, or anything…">I was charged twice for the same order and I want my money back. This is the third time I am writing and I am absolutely furious!</textarea>
-        </fieldset>
-
-        <fieldset>
-          <legend>2 · Try an example</legend>
-          <div class="examples" id="examples"></div>
-        </fieldset>
-
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="btn primary" id="go" onclick="go()">▶ Decide</button>
-          <button class="btn" onclick="clearAll()">Clear</button>
-          <button class="btn" onclick="surprise()">🎲 Surprise</button>
-          <button class="btn" onclick="copyJSON()">Copy JSON</button>
-          <span class="hint" id="hint">Ctrl+Enter decides · one embedding call · no LLM</span>
+  <div class="content">
+    <!-- composer + LCD -->
+    <div class="top">
+      <section class="panel">
+        <div class="ph"><span class="n">1</span> the message</div>
+        <textarea id="state" spellcheck="false" placeholder="Type a customer message…">I was charged twice for the same order and I want my money back. This is the third time I am writing and I am absolutely furious!</textarea>
+        <div class="meta">
+          <span id="cc">0 chars</span>
+          <span>one embedding call · nothing trained</span>
         </div>
-      </div>
+        <div class="acts">
+          <button class="btn primary" id="go" onclick="go()">▶&nbsp;Decide</button>
+          <button class="btn ghost" onclick="clearAll()">Clear</button>
+          <button class="btn ghost" onclick="surprise()">🎲 Surprise</button>
+          <button class="btn ghost" onclick="copyJSON()">⧉ JSON</button>
+          <span class="hint">Ctrl+Enter</span>
+        </div>
+      </section>
 
-      <div class="col-side">
-        <fieldset>
-          <legend>Questions it answers</legend>
-          <div class="tiny">
-            <b>intent</b> — choice (billing / refund / shipping / technical)<br>
-            <b>urgency</b> — score 0→3<br>
-            <b>angry</b> — noul, p(yes)
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Status</legend>
-          <div class="lcd" id="lcd"><span>IDLE</span><span>— ms</span></div>
-          <div class="tiny" style="margin-top:6px" id="usage"></div>
-        </fieldset>
-        <fieldset>
-          <legend>How</legend>
-          <div class="tiny">
-            the message is embedded once by <b>Param 2 Embedding</b>. Option vectors
-            were built from 7 description templates. Cosine → softmax. Nothing is
-            trained; no second model runs.
-          </div>
-        </fieldset>
-      </div>
+      <aside class="panel">
+        <div class="ph"><span class="n">2</span> readout</div>
+        <div class="lcd">
+          <div class="row"><span><i class="led" id="led"></i><span id="lcdState">IDLE</span></span><span id="lcdMs">— ms</span></div>
+          <pre id="lcdOut">· · ·  press DECIDE  · · ·</pre>
+        </div>
+        <div class="meta" style="margin-top:7px"><span id="usage">waiting for a message</span></div>
+      </aside>
     </div>
 
-    <fieldset id="reswrap" style="margin-top:4px">
-      <legend>3 · Decision</legend>
-      <div id="result" class="tiny">Press <b>Decide</b> — results appear here.</div>
-    </fieldset>
+    <!-- results -->
+    <section class="panel">
+      <div class="ph"><span class="n">3</span> decision</div>
+      <div id="result" class="hint">Press <b>Decide</b> — the three answers appear here.</div>
+    </section>
 
-    <fieldset>
-      <legend>4 · History (this session)</legend>
-      <div id="history" class="tiny">no decisions yet.</div>
-    </fieldset>
+    <!-- examples -->
+    <section class="panel">
+      <div class="ph"><span class="n">4</span> try an example <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#7b8794">— click to run</span></div>
+      <div class="chips" id="examples"></div>
+    </section>
+
+    <!-- history -->
+    <section class="panel">
+      <div class="ph">history <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#7b8794">— click to re-open</span></div>
+      <div class="hist" id="history"><div class="empty">no decisions yet.</div></div>
+    </section>
   </div>
 
   <div class="status">
-    <span id="s1">Param 2 Embedding · 1 call per decision</span>
-    <span id="s2">ready</span>
+    <span>Param 2 Embedding · 1 call per decision</span>
+    <span class="grow" id="s2">ready</span>
     <span id="s3">0 ms</span>
   </div>
 </div>
 
 <script>
+/* ───────────────────────── examples (15, 9 languages) ───────────────────────── */
 const EX = [
-  {f:"🇬🇧", t:"Billing · refund", s:"I was charged twice for the same order and I want my money back."},
-  {f:"🇬🇧", t:"Angry customer", s:"This is the third time I am writing and I am absolutely furious!"},
-  {f:"🇬🇧", t:"Technical", s:"The app keeps crashing whenever I try to log in after the update."},
-  {f:"🇬🇧", t:"Shipping", s:"My parcel has not arrived yet — where is my delivery?"},
-  {f:"🇬🇧", t:"Critical outage", s:"Our checkout is completely down and every payment is failing right now."},
+  {f:"🇬🇧", t:"billing · refund", s:"I was charged twice for the same order and I want my money back."},
+  {f:"🇬🇧", t:"angry customer", s:"This is the third time I am writing and I am absolutely furious!"},
+  {f:"🇬🇧", t:"technical", s:"The app keeps crashing whenever I try to log in after the update."},
+  {f:"🇬🇧", t:"shipping", s:"My parcel has not arrived yet — where is my delivery?"},
+  {f:"🇬🇧", t:"critical outage", s:"Our checkout is completely down and every payment is failing right now."},
+  {f:"🌿", t:"calm · no rush", s:"No problem at all, take your time — I just wanted to ask about my invoice."},
   {f:"🇮🇳", t:"हिन्दी", s:"मुझे दो बार पैसे कट गए, रिफंड चाहिए।"},
   {f:"🇧🇩", t:"বাংলা", s:"আমার দুবার টাকা কাটা হয়েছে, রিফান্ড চাই।"},
   {f:"🇮🇳", t:"தமிழ்", s:"என் பணம் இரண்டு முறை பிடிக்கப்பட்டது, திரும்ப வேண்டும்"},
-  {f:"🇮🇳", t:"Hinglish", s:"bhai mera paisa do baar kat gaya, refund chahiye"},
-  {f:"🇬🇧", t:"Calm · no rush", s:"No problem at all, take your time — I just wanted to ask about my invoice."},
+  {f:"🇮🇳", t:"hinglish", s:"bhai mera paisa do baar kat gaya, refund chahiye"},
+  {f:"🇮🇳", t:"मराठी", s:"माझ्याकडून दोन वेळा पैसे कापले गेले, परतावा हवा."},
+  {f:"🇮🇳", t:"ગુજરાતી", s:"મને બે વાર ચાર્જ લાગ્યો છે, રિફંડ જોઈએ છે."},
+  {f:"🇮🇳", t:"ਪੰਜਾਬੀ", s:"ਮੇਰੇ ਦੋ ਵਾਰ ਪੈਸੇ ਕੱਟ ਗਏ, ਰਿਫੰਡ ਚਾਹੀਦਾ ਹੈ।"},
+  {f:"🇮🇳", t:"ಕನ್ನಡ", s:"ನನ್ನ ಹಣ ಎರಡು ಬಾರಿ ಕಟ್ಟಲಾಗಿದೆ, ಮರುಪಾವತಿ ಬೇಕು."},
+  {f:"🇮🇳", t:"తెలుగు", s:"నా డబ్బు రెండుసార్లు తీసుకున్నారు, రీఫండ్ కావాలి."},
 ];
 
-const exEl = document.getElementById('examples');
-EX.forEach((e,i)=>{
+const el = id => document.getElementById(id);
+const exEl = el('examples');
+EX.forEach(e=>{
   const b=document.createElement('button');
-  b.className='chip'; b.innerHTML=`<span class="flag">${e.f}</span>${e.t}`;
-  b.onclick=()=>{document.getElementById('state').value=e.s; go();};
+  b.className='chip' + (/[\u0900-\u0DFF]/.test(e.t)?' lng':'');
+  b.innerHTML='<span class="fl">'+e.f+'</span>'+e.t;
+  b.title=e.s;
+  b.onclick=()=>{ el('state').value=e.s; go(); };
   exEl.appendChild(b);
 });
 
-function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+/* ───────────────────────── rendering ───────────────────────── */
+const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = x => Math.round(x*100);
+
+function bar(name, p, win){
+  return '<div class="bar'+(win?' win':'')+'"><div class="l">'+esc(name)+'</div>'
+       + '<div class="t"><div class="f" style="width:'+(p*100).toFixed(1)+'%"></div></div>'
+       + '<div class="n">'+pct(p)+'%</div></div>';
+}
 
 function render(j){
-  const r=document.getElementById('result');
-  if(!j.answers){ r.textContent=JSON.stringify(j,null,2); return; }
-  let h='';
-  const order=['intent','urgency','angry'];
-  const meta={intent:['intent','choice'],urgency:['urgency','score 0–3'],angry:['angry','noul · p(yes)']};
-  for(const q of order){
-    const a=j.answers[q]; if(!a) continue;
-    if(a.type==='choice'){
-      const pick=a.choice;
-      h+=`<div class="result"><h3><span>${meta[q][0]} <span class="tiny">· ${meta[q][1]}</span></span><span class="pick">→ ${esc(pick)} · ${Math.round(a.confidence*100)}% sure</span></h3>`;
-      const probs=Object.entries(a.probabilities).sort((x,y)=>y[1]-x[1]);
-      for(const [o,p] of probs){
-        h+=`<div class="barline ${o===pick?'win':''}"><div class="lbl">${esc(o)}</div>
-            <div class="track"><div class="fill" style="width:${(p*100).toFixed(1)}%"></div></div>
-            <div class="pct">${Math.round(p*100)}%</div></div>`;
-      }
-      h+='</div>';
-    } else if(a.type==='noul'){
-      const p=a.noul;
-      h+=`<div class="result"><h3><span>${meta[q][0]} <span class="tiny">· ${meta[q][1]}</span></span><span class="pick">→ ${p>=0.5?'yes':'no'} · p(yes)=${p.toFixed(2)}</span></h3>
-          <div class="gauge"><div class="track"><div class="fill ${p>=0.5?'hot':''}" style="width:${(p*100).toFixed(1)}%"></div></div><div class="pct">${Math.round(p*100)}%</div></div></div>`;
-    } else {
-      const lvl=a.score;
-      h+=`<div class="result"><h3><span>${meta[q][0]} <span class="tiny">· ${meta[q][1]}</span></span><span class="pick">→ level ${lvl.toFixed(2)} / 3</span></h3>`;
-      const probs=Object.entries(a.probabilities).sort((x,y)=>x[0].localeCompare(y[0]));
-      for(const [o,p] of probs){
-        h+=`<div class="barline"><div class="lbl">${esc(o)}</div>
-            <div class="track"><div class="fill" style="width:${(p*100).toFixed(1)}%"></div></div>
-            <div class="pct">${Math.round(p*100)}%</div></div>`;
-      }
-      h+='</div>';
-    }
+  const r=el('result'), a=j.answers||{};
+  let h='<div class="res-grid">';
+
+  /* intent */
+  const it=a.intent||{};
+  if(it.type==='choice'){
+    const pick=it.choice;
+    h+='<div class="card"><div class="hd"><span class="k">intent</span><span class="v">'+esc(pick)+'</span></div>';
+    Object.entries(it.probabilities).sort((x,y)=>y[1]-x[1])
+      .forEach(([o,p])=>{ h+=bar(o,p,o===pick); });
+    h+='</div>';
   }
+
+  /* urgency */
+  const ur=a.urgency||{};
+  if(ur.type==='score'){
+    const s=ur.score;
+    h+='<div class="card"><div class="hd"><span class="k">urgency</span><span class="v">level '+s.toFixed(2)+' / 3</span></div>';
+    h+='<div class="gauge"><div class="seg" style="left:25%"></div><div class="seg" style="left:50%"></div><div class="seg" style="left:75%"></div>'
+     + '<div class="ndl" style="left:'+(s/3*100).toFixed(1)+'%"></div></div>';
+    h+='<div class="gauge-lb"><span>routine</span><span>1</span><span>2</span><span>critical</span></div>';
+    Object.entries(ur.probabilities).sort((x,y)=>x[0].localeCompare(y[0]))
+      .forEach(([o,p])=>{ h+=bar(o,p,false); });
+    h+='</div>';
+  }
+
+  /* angry */
+  const an=a.angry||{};
+  if(an.type==='noul'){
+    const p=an.noul, yes=p>=0.5;
+    h+='<div class="card"><div class="hd"><span class="k">angry</span><span class="v '+(yes?'no':'yes')+'">'+(yes?'YES':'NO')+'</span></div>';
+    h+='<div class="vote"><span class="big '+(yes?'yes':'no')+'">'+(yes?'YES':'NO')+'</span><span class="say">p(yes) = '+p.toFixed(2)+'</span></div>';
+    h+='<div style="margin-top:8px">'+bar('p(yes)',p,yes)+bar('p(no)',1-p,!yes)+'</div>';
+    h+='</div>';
+  }
+  h+='</div>';
   r.innerHTML=h;
 }
 
-let busy=false;
+function lcdSummary(j){
+  const a=j.answers||{}; const lines=[];
+  if(a.intent) lines.push('intent   → '+(a.intent.choice||'?')+'   '+(pct(a.intent.confidence)+'%'));
+  if(a.urgency) lines.push('urgency  → '+a.urgency.score.toFixed(2)+' / 3');
+  if(a.angry) lines.push('angry    → '+(a.angry.noul>=0.5?'YES':'NO ')+'   p='+a.angry.noul.toFixed(2));
+  return lines.join('\n');
+}
+
+/* ───────────────────────── state ───────────────────────── */
+let busy=false, last=null, hist=[];
+el('state').addEventListener('input', ()=>{ el('cc').textContent=el('state').value.length+' chars'; });
+
 async function go(){
   if(busy) return; busy=true;
-  const st=document.getElementById('state').value.trim();
-  if(!st){ document.getElementById('result').textContent='Type a message first.'; busy=false; return; }
-  const g=document.getElementById('go'); g.disabled=true; g.textContent='… deciding';
-  document.getElementById('lcd').innerHTML='<span>WORKING…</span><span>…</span>';
+  const st=el('state').value.trim();
+  if(!st){ el('result').innerHTML='<span class="hint">Type a message first.</span>'; busy=false; return; }
+
+  const g=el('go'); g.disabled=true; g.textContent='… deciding';
+  el('led').className='led busy';
+  el('lcdState').textContent='WORKING'; el('lcdMs').textContent='… ms';
+  el('lcdOut').textContent='contacting Param 2 Embedding…';
+  el('s2').textContent='calling /v1/embeddings…';
+
   const t0=performance.now();
   try{
     const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st})});
     const j=await res.json();
     const ms=Math.round(performance.now()-t0);
-    document.getElementById('s3').textContent=ms+' ms';
-    if(!res.ok||j.error){ document.getElementById('result').innerHTML='<b style="color:#a00">'+esc(j.error||('HTTP '+res.status))+'</b>'; document.getElementById('lcd').innerHTML='<span>ERROR</span><span>'+ms+' ms</span>'; }
-    else{
+    el('s3').textContent=ms+' ms';
+    if(!res.ok||j.error){
+      el('result').innerHTML='<b style="color:#9c1a12">'+esc(j.error||('HTTP '+res.status))+'</b>';
+      el('lcdState').textContent='ERROR'; el('lcdMs').textContent=ms+' ms';
+      el('lcdOut').textContent='error: '+(j.error||res.status);
+    } else {
       last=j; render(j); pushHistory(st,j);
-      document.getElementById('lcd').innerHTML='<span>OK · '+ms+' ms</span><span>'+(j.usage?j.usage.prompt_tokens+' tok':'')+'</span>';
-      document.getElementById('usage').textContent='embedding tokens: '+(j.usage?j.usage.prompt_tokens:'?')+' · one model call (Param 2 Embedding)';
-      document.getElementById('s2').textContent='decided';
+      el('lcdState').textContent='OK'; el('lcdMs').textContent=ms+' ms';
+      el('lcdOut').textContent=lcdSummary(j);
+      el('usage').textContent='embedding tokens: '+(j.usage?j.usage.prompt_tokens:'?')+' · one model call';
+      el('s2').textContent='decided';
     }
   }catch(e){
-    document.getElementById('result').innerHTML='<b style="color:#a00">'+esc(e)+'</b>';
-    document.getElementById('lcd').innerHTML='<span>NET ERROR</span><span>—</span>';
+    el('result').innerHTML='<b style="color:#9c1a12">'+esc(e)+'</b>';
+    el('lcdState').textContent='NET ERROR'; el('lcdMs').textContent='—';
   }
-  g.disabled=false; g.textContent='▶ Decide'; busy=false;
+  el('led').className='led';
+  g.disabled=false; g.innerHTML='▶&nbsp;Decide'; busy=false;
 }
 
-let last=null, hist=[];
-function surprise(){ const e=EX[Math.floor(Math.random()*EX.length)]; document.getElementById('state').value=e.s; go(); }
-function copyJSON(){ if(!last){return;} navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(last,null,2)); document.getElementById('hint').textContent='JSON copied ✓'; setTimeout(()=>document.getElementById('hint').textContent='Ctrl+Enter decides · one embedding call · no LLM',1200); }
 function pushHistory(st,j){
   const a=j.answers||{}; const bits=[];
   if(a.intent) bits.push(a.intent.choice||'?');
   if(a.angry) bits.push('angry '+(a.angry.noul>=0.5?'yes':'no'));
   if(a.urgency) bits.push('u '+a.urgency.score.toFixed(1));
-  hist.unshift({t:st.slice(0,70), b:bits.join(' · ')}); hist=hist.slice(0,8);
-  document.getElementById('history').innerHTML=hist.map(h=>`<div style="border-bottom:1px dotted #888;padding:2px 0"><b>${esc(h.b)}</b> — ${esc(h.t)}</div>`).join('')||'no decisions yet.';
+  hist.unshift({t:st.slice(0,80), b:bits.join(' · '), raw:j}); hist=hist.slice(0,8);
+  const h=el('history');
+  h.innerHTML=hist.map((x,i)=>'<div class="h" data-i="'+i+'"><b>'+esc(x.b)+'</b><span>'+esc(x.t)+'</span></div>').join('');
+  [...h.querySelectorAll('.h')].forEach(x=>x.onclick=()=>render(hist[+x.dataset.i].raw));
 }
-document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ go(); } });
 
-function clearAll(){
-  document.getElementById('state').value='';
-  document.getElementById('result').textContent='Press Decide — results appear here.';
-  document.getElementById('lcd').innerHTML='<span>IDLE</span><span>— ms</span>';
-  document.getElementById('s3').textContent='0 ms'; document.getElementById('s2').textContent='ready';
-  document.getElementById('usage').textContent='';
+function surprise(){ const e=EX[Math.floor(Math.random()*EX.length)]; el('state').value=e.s; el('cc').textContent=e.s.length+' chars'; go(); }
+function copyJSON(){
+  if(!last) return;
+  try{ navigator.clipboard.writeText(JSON.stringify(last,null,2)); }catch(e){}
+  const u=el('usage'), old=u.textContent;
+  u.textContent='JSON copied ✓'; setTimeout(()=>u.textContent=old, 1200);
 }
+function clearAll(){
+  el('state').value=''; el('cc').textContent='0 chars';
+  el('result').innerHTML='<span class="hint">Press <b>Decide</b> — the three answers appear here.</span>';
+  el('lcdState').textContent='IDLE'; el('lcdMs').textContent='— ms';
+  el('lcdOut').textContent='· · ·  press DECIDE  · · ·';
+  el('usage').textContent='waiting for a message';
+  el('s3').textContent='0 ms'; el('s2').textContent='ready';
+}
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter') go(); });
+window.addEventListener('load', ()=>{ el('cc').textContent=el('state').value.length+' chars'; if(el('state').value.trim()) go(); });
 </script>
 </body>
 </html>
