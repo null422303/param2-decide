@@ -199,6 +199,22 @@ textarea::placeholder{color:#9aa6b6}
 .foot{text-align:center; color:var(--mute); font-size:11.5px; margin:28px 0 0}
 .foot b{color:#4e5c6d}
 a{color:var(--accent); text-decoration:none}
+
+/* ───── api & cli section ───── */
+.api-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+.api-grid > div{min-width:0}
+@media (max-width:860px){ .api-grid{grid-template-columns:1fr} }
+.codehead{font:700 10.5px "Inter"; letter-spacing:.9px; text-transform:uppercase; color:var(--mute); margin:0 0 7px}
+.code{
+  background:#141b29; color:#cfe3ff; border-radius:14px; padding:14px 16px; box-shadow:var(--in);
+  font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; overflow:auto; white-space:pre;
+  margin:0 0 14px; max-height:280px;
+}
+.code .c{color:#5c82ae}
+.code .k{color:#7dffb4}
+.code .s{color:#ffd98a}
+.endpoint{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; color:#2f3d50}
+
 </style>
 </head>
 <body>
@@ -355,6 +371,75 @@ a{color:var(--accent); text-decoration:none}
       <span class="pill">no LLM · no other embedder · no re-ranker</span>
       <span class="pill">no training</span>
     </div>
+  </section>
+
+
+  <!-- API & CLI -->
+  <section class="card" id="api">
+    <span class="lbl">api &amp; cli <small>— one JSON contract, same everywhere</small></span>
+    <div class="api-grid">
+      <div>
+        <div class="codehead">curl — live worker</div>
+        <pre class="code"><span class="c"># 1 embedding call · returns choice / score / noul</span>
+curl -s https://param2-decide.mdproject.workers.dev/api/decide \
+  -H 'Content-Type: application/json' \
+  -d '{"state":"The app keeps crashing when I try to log in."}'</pre>
+        <div class="codehead">response</div>
+        <pre class="code">{
+  "model": "param2-decide",
+  "answers": {
+    "intent": {
+      "type": "choice", "choice": "technical",
+      "confidence": 0.852,
+      "probabilities": {
+        "technical": 0.852, "refund": 0.055,
+        "billing": 0.050,  "shipping": 0.042
+      }
+    },
+    "urgency": {"type": "score", "score": 1.41},
+    "angry":   {"type": "noul", "noul": 0.714}
+  },
+  "usage": {"prompt_tokens": 20}
+}</pre>
+      </div>
+      <div>
+        <div class="codehead">cli — decide.py</div>
+        <pre class="code"><span class="c">$ python3 decide.py "I was charged twice..." \
+    --pick  "team: billing=payments, refund=money back" \
+    --yesno "angry: the customer is angry or upset" \
+    --rate  "urgency: routine,normal,high,critical"</span>
+
+  team: refund   (confidence 56%)
+      █████████████··········· 56.0%  refund
+      ███████················· 27.9%  billing
+      ██······················  9.6%  technical
+  angry: yes   (p(yes) 0.65, confidence 65%)
+  urgency: 0.91 on the scale   (confidence 57%)</pre>
+        <div class="codehead">http — local server (Decoice wire format)</div>
+        <pre class="code">curl -s localhost:8017/v1/decisions \
+  -H 'Content-Type: application/json' -d '{
+  "state": "I was charged twice...",
+  "questions": {
+    "team": {"type":"choice","instructions":"Which team?",
+             "criteria":{"billing":"payments","refund":"money back"}},
+    "angry":{"type":"noul","instructions":"Angry?"}
+  }}'</pre>
+      </div>
+    </div>
+
+    <div class="tblwrap" style="margin-top:4px">
+      <table class="tbl">
+        <thead><tr><th>endpoint</th><th>method</th><th>body</th><th>returns</th></tr></thead>
+        <tbody>
+          <tr><td class="endpoint">/api/decide <span class="mute">(worker)</span></td><td>POST</td><td class="endpoint">{"state":"…"}</td><td>intent · urgency · angry answers</td></tr>
+          <tr><td class="endpoint">/v1/decisions</td><td>POST</td><td class="endpoint">{"state":"…","questions":{…}}</td><td>Decoice-format answers + probabilities, confidence, <b>evidence</b>, τ, support</td></tr>
+          <tr><td class="endpoint">/v1/adapt</td><td>POST</td><td class="endpoint">{"states":[…]}</td><td>transductive refinement of option vectors</td></tr>
+          <tr><td class="endpoint">/v1/feedback</td><td>POST</td><td class="endpoint">{"qid","state","correct","lang"}</td><td>records a correction · refits τ at ≥20</td></tr>
+          <tr><td class="endpoint">/v1/usage · /v1/models · /health/ready</td><td>GET</td><td class="mute">—</td><td>usage · model id · health</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="hint" style="margin-top:12px">Every answer carries <b>probabilities</b> (sum to 1), <b>confidence</b>, <b>evidence</b> (verbatim span when the claim is factual), <b>τ</b> and <b>routing_enabled</b>. The local server's <code>/v1/decisions</code> is Decoice 1.0.0 wire-compatible, so a caller can switch between them without code changes.</div>
   </section>
 
   <div class="foot">param2-decide · <b>Param 2 Embedding</b> is the only model called · <a href="https://bharatgen.com/events/embeddathon/">BharatGen Embeddathon 2026</a></div>
