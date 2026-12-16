@@ -26,10 +26,15 @@ span it was verified against.
 > *"Param 2 Embedding is the only AI model your product may use. No LLMs, other
 > embedding models or re-rankers may run inside it."*
 
-**The product makes exactly one model call: `POST /v1/embeddings` on Param 2
-Embedding.** Everything else is linear algebra, sorting and counting — no
-trained network, no gradient descent, no second model. Every call is listed in
-`RULES.md`.
+**Every call to a model the product makes:**
+
+| # | call | from | purpose |
+|---|---|---|---|
+| 1 | `POST https://api-3cf4b59f.bharatgen.com/v1/embeddings` with `model: param2-embedding` | `embedder.py` (server) and the Cloudflare Worker `/api/decide` (live demo) | embed the state text; option descriptions / templates / exemplars (cached at startup) |
+
+**One call, one model, nothing else.** No LLM, no other embedding model, no
+re-ranker, no hidden call. The API key never reaches the browser (it is a
+Cloudflare Worker secret). The full audit is in `RULES.md`.
 
 ---
 
