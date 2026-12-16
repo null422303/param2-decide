@@ -3,9 +3,10 @@
 **A typed decision model built entirely on Param 2 Embedding — no LLM, no
 training, no weights.**
 
-Live demo: **https://param2-decide.mdproject.workers.dev** — a Y2K skeuomorphic desktop app:
-aqua gel buttons, beveled panels, an LCD readout, a needle gauge, and **15 one-click
-examples in 9 languages** (incl. हिन्दी, বাংলা, தமிழ், मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ಕನ್ನಡ, తెలుగు, Hinglish).
+Live demo: **https://param2-decide.mdproject.workers.dev** — a neumorphic soft-UI page
+(extruded surfaces, inset inputs, a dark readout screen) with the working demo,
+**15 one-click examples in 9 languages**, the full results table, the 11-language
+table, the method list and honest limits on one page. हिन्दी, বাংলা, தமிழ், मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ಕನ್ನಡ, తెలుగు, Hinglish).
 
 ```bash
 curl -s https://param2-decide.mdproject.workers.dev/api/decide \

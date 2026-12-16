@@ -5,430 +5,361 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>param2-decide — typed decisions</title>
 <style>
-/* ───────────────────────── Y2K design tokens ───────────────────────── */
 :root{
-  --bg1:#0d8f8f; --bg2:#075757;
-  --pl1:#f4f2ec; --pl2:#e6e3db; --pl3:#d3d0c6;
-  --edge:#9b9a93; --edge-d:#6f6e68;
-  --ink:#17222c; --ink-2:#41505e; --mute:#6d7b88;
-  --aqua-1:#bfe0ff; --aqua-2:#4d9df3; --aqua-3:#0f62d0; --aqua-4:#0a3b85;
-  --gel-1:#d2ffc2; --gel-2:#5fd94f; --gel-3:#24a52e; --gel-4:#0e6b17;
-  --red-1:#ffb0a8; --red-2:#e0453a; --red-3:#9c1a12;
-  --lcd-bg:#0a2a12; --lcd-fg:#8cff7a;
-  --ui:"Verdana","Segoe UI",Tahoma,Geneva,sans-serif;
-  --hd:"Trebuchet MS","Segoe UI",Tahoma,sans-serif;
-  --mono:"Consolas","Courier New",ui-monospace,monospace;
+  --bg:#e3e8f0;
+  --ink:#28323f;
+  --mute:#7c8a9c;
+  --accent:#4a7df0;
+  --accent-d:#3b66d8;
+  --green:#1f9e5b;
+  --red:#cf4a3d;
+  --out: 9px 9px 18px rgba(160,174,196,.55), -9px -9px 18px rgba(255,255,255,.95);
+  --out-sm: 5px 5px 10px rgba(160,174,196,.55), -5px -5px 10px rgba(255,255,255,.95);
+  --in: inset 6px 6px 12px rgba(160,174,196,.55), inset -6px -6px 12px rgba(255,255,255,.92);
+  --in-sm: inset 3px 3px 7px rgba(160,174,196,.58), inset -3px -3px 7px rgba(255,255,255,.92);
 }
 *{box-sizing:border-box}
 html,body{min-height:100%}
 body{
-  margin:0; padding:30px 14px 46px;
-  font:13px/1.45 var(--ui); color:var(--ink);
+  margin:0; padding:36px 18px 60px;
+  font:14px/1.55 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  color:var(--ink);
   background:
-    radial-gradient(1100px 520px at 50% -12%, var(--bg1) 0%, #0a7676 42%, var(--bg2) 100%);
+    radial-gradient(1200px 600px at 50% -10%, #f2f5fa 0%, var(--bg) 45%, #d7deea 100%);
   display:flex; justify-content:center; align-items:flex-start;
 }
-/* dithered retro desktop */
-body::before{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 3px);
-  mix-blend-mode:overlay;
-}
-.win{
-  position:relative; z-index:1; width:100%; max-width:1040px;
-  border-radius:12px;
-  background:linear-gradient(180deg,var(--pl1) 0%,var(--pl2) 55%,var(--pl3) 100%);
-  border:1px solid var(--edge-d);
-  box-shadow:
-    inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.12),
-    0 2px 0 #56554f, 0 6px 14px rgba(0,0,0,.35), 0 30px 70px rgba(0,0,0,.45);
-  overflow:hidden;
-}
+.app{width:100%; max-width:1060px}
 
-/* ───────────── titlebar ───────────── */
-.tbar{
-  display:flex; align-items:center; gap:10px; padding:10px 14px;
-  background:linear-gradient(180deg,#ffffff 0%,#e2edfa 42%,#b9d1ee 52%,#93b6de 100%);
-  border-bottom:1px solid #7f97b3;
-  box-shadow:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.08);
-  user-select:none;
+/* ───── top bar ───── */
+.top{display:flex; align-items:center; gap:14px; margin:0 6px 26px}
+.logo{
+  width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-size:20px; color:var(--accent); background:linear-gradient(145deg,#eef2f8,#d5dce8);
+  box-shadow:var(--out-sm);
 }
-.dots{display:flex; gap:7px}
-.dots i{width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.35);
-  box-shadow:inset 0 3px 3px rgba(255,255,255,.9), inset 0 -3px 4px rgba(0,0,0,.2), 0 1px 0 rgba(255,255,255,.7)}
-.dots .r{background:radial-gradient(circle at 50% 26%,#ffc4bd,#e03d31 62%,#8f160f)}
-.dots .y{background:radial-gradient(circle at 50% 26%,#fff0b0,#f0b400 62%,#a97a00)}
-.dots .g{background:radial-gradient(circle at 50% 26%,#c8ffb8,#2fb63a 62%,#14681b)}
-.tt{flex:1; min-width:0; font-family:var(--hd); font-weight:700; font-size:13.5px; color:#12375f;
-  letter-spacing:.1px; text-shadow:0 1px 0 rgba(255,255,255,.9); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.tt small{font-weight:400; color:#46688e; margin-left:8px; font-size:12px}
+.brand h1{margin:0; font-size:19px; letter-spacing:-.2px; font-weight:700}
+.brand p{margin:1px 0 0; color:var(--mute); font-size:12.5px}
+.tags{margin-left:auto; display:flex; gap:10px}
 .tag{
-  font:700 9.5px/1 var(--hd); letter-spacing:.7px; text-transform:uppercase;
-  padding:4px 9px; border-radius:999px; color:#fff; white-space:nowrap;
-  border:1px solid rgba(0,0,0,.25);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 1px 1px rgba(0,0,0,.3);
+  font:600 11px ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--mute);
+  padding:8px 14px; border-radius:12px; background:linear-gradient(145deg,#eef2f8,#d5dce8);
+  box-shadow:var(--out-sm);
 }
-.tag.blue{background:linear-gradient(180deg,#8fc4ff,#1668d6 52%,#0c48a0); border-color:#0a3b85}
-.tag.green{background:linear-gradient(180deg,#7ecb7a,#2a9d31 52%,#197a20); border-color:#14681b}
+.tag.con { color:var(--accent); }
 
-/* ───────────── layout ───────────── */
-.content{padding:15px; display:flex; flex-direction:column; gap:12px}
-.top{display:grid; grid-template-columns:1.4fr .8fr; gap:12px}
-.top > *{min-width:0}
-.res-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
-@media (max-width:880px){
-  .top{grid-template-columns:1fr}
-  .res-grid{grid-template-columns:1fr}
-}
-
-/* ───────────── panel ───────────── */
-.panel{
-  background:linear-gradient(180deg,#fbfaf7,#efece4);
-  border:1px solid var(--edge); border-radius:9px;
-  box-shadow:inset 0 1px 0 #fff, 0 1px 0 rgba(255,255,255,.7), 0 3px 6px rgba(0,0,0,.18);
-  padding:13px 14px 14px;
-}
-.ph{
-  display:flex; align-items:center; gap:8px; margin:0 0 10px;
-  font:700 10.5px var(--hd); letter-spacing:1px; text-transform:uppercase; color:#3c4b5c;
-}
-.ph .n{
-  width:18px;height:18px;border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
-  font:700 10px var(--hd); color:#fff;
-  background:linear-gradient(180deg,#8fc4ff,#1668d6 55%,#0c48a0);
-  border:1px solid #0a3b85; box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
-}
-
-/* ───────────── composer ───────────── */
-textarea{
-  width:100%; min-height:118px; resize:vertical;
-  font:14px/1.55 var(--mono); color:#0e1f2b;
-  padding:12px 13px; border-radius:7px;
-  border:1px solid #8694a3;
-  background:linear-gradient(180deg,#fdfeff,#edf2f7);
-  box-shadow:inset 0 2px 6px rgba(0,0,0,.22), inset 0 -1px 0 #fff;
-  outline:none; display:block;
-}
-textarea:focus{border-color:#2f7fe0; box-shadow:inset 0 2px 6px rgba(0,0,0,.22), 0 0 0 3px rgba(74,163,255,.38)}
-.meta{display:flex; justify-content:space-between; gap:10px; margin-top:7px; font-size:11px; color:var(--mute)}
-.acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px}
-
-/* ───────────── aqua gel buttons ───────────── */
-.btn{
-  position:relative; display:inline-flex; align-items:center; gap:6px;
-  height:34px; padding:0 16px; border-radius:17px; cursor:pointer;
-  font:600 12.5px var(--ui); color:#fff; border:1px solid var(--aqua-4);
-  background:linear-gradient(180deg,var(--aqua-1) 0%,var(--aqua-2) 40%,var(--aqua-3) 52%,#2b82e6 86%,#1150a8 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 3px rgba(0,0,0,.18), 0 2px 3px rgba(0,0,0,.3);
-  text-shadow:0 1px 1px rgba(0,0,0,.35); white-space:nowrap;
-}
-.btn:hover{filter:brightness(1.08)}
-.btn:active{transform:translateY(1px); box-shadow:inset 0 3px 5px rgba(0,0,0,.35)}
-.btn.primary{border-color:var(--gel-4); padding:0 20px;
-  background:linear-gradient(180deg,var(--gel-1) 0%,var(--gel-2) 38%,var(--gel-3) 52%,#41cc4f 86%,#178223 100%);}
-.btn.ghost{color:#22364d; text-shadow:none; border-color:#8d99a6;
-  background:linear-gradient(180deg,#fff 0%,#e9eef4 45%,#d5dde6 55%,#eff4f9 100%);
-  box-shadow:inset 0 1px 0 #fff, 0 2px 3px rgba(0,0,0,.2)}
-.btn[disabled]{opacity:.55; cursor:wait}
-
-/* ───────────── LCD ───────────── */
-.lcd{
-  border-radius:7px; padding:10px 12px; border:1px solid #0a3b17;
-  background:linear-gradient(180deg,#0d3217,#03140a);
-  box-shadow:inset 0 3px 9px rgba(0,0,0,.85), 0 1px 0 #fff;
-  font-family:var(--mono); color:var(--lcd-fg); text-shadow:0 0 8px rgba(96,255,96,.7);
-}
-.lcd .row{display:flex; justify-content:space-between; font:700 11px var(--mono); letter-spacing:.8px; opacity:.85}
-.lcd pre{margin:7px 0 0; font:700 12.5px/1.5 var(--mono); white-space:pre-wrap; min-height:66px}
-.lcd .dim{color:#3d8a44; text-shadow:none}
-.led{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px;
-  background:#25d32b; box-shadow:0 0 6px #25d32b, inset 0 1px 0 rgba(255,255,255,.6)}
-.led.busy{background:#ffd24a; box-shadow:0 0 8px #ffd24a; animation:pulse .7s infinite alternate}
-@keyframes pulse{from{opacity:.35}to{opacity:1}}
-
-/* ───────────── result cards ───────────── */
+/* ───── neumorphic surfaces ───── */
 .card{
-  background:linear-gradient(180deg,#fff,#f1f3f7);
-  border:1px solid #9aa6b3; border-radius:9px; padding:11px 12px 12px;
-  box-shadow:inset 0 1px 0 #fff, 0 2px 4px rgba(0,0,0,.16);
+  background:linear-gradient(145deg,#eef2f8,#dfe5f0);
+  border-radius:24px; padding:22px 24px; box-shadow:var(--out);
 }
-.card .hd{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:9px}
-.card .k{font:700 10px var(--hd); letter-spacing:1px; text-transform:uppercase; color:#5a6a7a}
-.card .v{font:700 14px var(--mono); color:var(--aqua-3)}
-.card .v.yes{color:var(--gel-4)} .card .v.no{color:var(--red-3)}
-.bar{display:grid; grid-template-columns:70px 1fr 36px; gap:6px; align-items:center; margin:4px 0; font-size:11.5px}
-.bar .l{text-align:right; color:#33424f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.bar .t{height:12px; border-radius:6px; background:#dfe5ec; box-shadow:inset 0 2px 3px rgba(0,0,0,.25); padding:1px}
-.bar .f{height:100%; width:0; border-radius:5px; transition:width .55s cubic-bezier(.15,.8,.2,1);
-  background:linear-gradient(180deg,#a9d2ff 0%,#4d9df3 45%,#1c6fd6 60%,#3a86e8 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
-.bar.win .f{background:linear-gradient(180deg,var(--gel-1) 0%,var(--gel-2) 45%,var(--gel-3) 60%,#41cc4f 100%)}
-.bar.win .l{font-weight:700; color:var(--gel-4)}
-.bar .n{text-align:right; font:700 11.5px var(--mono); color:#20364d}
+.card + .card, .cards + .card, .hero + .cards, .card + .cards{margin-top:22px}
+.lbl{
+  display:block; font:700 11px "Inter",sans-serif; letter-spacing:1.2px; text-transform:uppercase;
+  color:var(--mute); margin:0 0 12px;
+}
+.lbl small{font-weight:500; text-transform:none; letter-spacing:0; margin-left:6px; color:#98a4b5}
 
-/* urgency gauge */
-.gauge{position:relative; height:26px; margin:6px 0 4px; border-radius:6px;
-  background:linear-gradient(90deg,#d9ecd9 0%,#f4f0bf 45%,#f6d2bb 75%,#f0b0a6 100%);
-  box-shadow:inset 0 2px 5px rgba(0,0,0,.28)}
-.gauge .seg{position:absolute; top:0; bottom:0; width:1px; background:rgba(0,0,0,.14)}
-.gauge .ndl{position:absolute; top:-2px; bottom:-2px; width:4px; margin-left:-2px; border-radius:2px;
-  background:#101d2a; box-shadow:0 0 0 1px rgba(255,255,255,.9), 0 1px 2px rgba(0,0,0,.5);
-  transition:left .55s cubic-bezier(.15,.8,.2,1)}
-.gauge-lb{display:flex; justify-content:space-between; font:600 10px var(--mono); color:#6c7d8d; white-space:nowrap}
+/* ───── hero ───── */
+.hero{display:grid; grid-template-columns:1.35fr .85fr; gap:22px}
+@media (max-width:860px){ .hero{grid-template-columns:1fr} }
+textarea{
+  width:100%; min-height:118px; resize:vertical; border:none; outline:none;
+  border-radius:16px; padding:16px 17px; color:var(--ink);
+  font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;
+  background:#e3e8f0; box-shadow:var(--in);
+}
+textarea::placeholder{color:#9aa6b6}
+.between{display:flex; justify-content:space-between; font-size:11.5px; color:var(--mute); margin:9px 3px 14px}
+.row{display:flex; gap:11px; flex-wrap:wrap; align-items:center}
 
-/* noul big vote */
-.vote{display:flex; align-items:baseline; gap:10px; margin:4px 0 2px}
-.vote .big{font:700 30px/1 var(--mono); letter-spacing:1px}
-.vote .big.yes{color:var(--gel-4)} .vote .big.no{color:var(--red-3)}
-.vote .say{font-size:11px; color:var(--mute)}
+/* ───── buttons ───── */
+.btn{
+  border:none; cursor:pointer; border-radius:14px; padding:12px 20px;
+  font:600 13.5px "Inter",system-ui,sans-serif; color:var(--ink);
+  background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm);
+  transition:box-shadow .12s, color .12s;
+}
+.btn:hover{color:var(--accent)}
+.btn:active{box-shadow:var(--in-sm)}
+.btn.primary{
+  color:#fff; background:linear-gradient(145deg,#5b8cff,#3d6be0);
+  box-shadow:6px 6px 14px rgba(74,125,240,.42), -5px -5px 12px rgba(255,255,255,.9);
+}
+.btn.primary:hover{color:#fff; filter:brightness(1.05)}
+.btn.primary:active{box-shadow:inset 4px 4px 10px rgba(30,60,160,.5), inset -3px -3px 8px rgba(140,180,255,.5)}
+.btn[disabled]{opacity:.6; cursor:wait}
 
-/* ───────────── example chips ───────────── */
-.chips{display:flex; flex-wrap:wrap; gap:7px}
+/* ───── readout screen (inset) ───── */
+.screen{
+  border-radius:16px; padding:14px 16px; background:#141b29; box-shadow:var(--in);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace; color:#7dffb4;
+  text-shadow:0 0 10px rgba(90,255,180,.35);
+}
+.screen .sr{display:flex; justify-content:space-between; font-size:11px; letter-spacing:1px; opacity:.85}
+.screen pre{margin:8px 0 0; font:600 12.5px/1.55 ui-monospace,Consolas,monospace; white-space:pre-wrap; min-height:66px}
+.screen .dim{color:#3d6e59; text-shadow:none; font-size:11px}
+.hint{font-size:11.5px; color:var(--mute)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#27e08a;box-shadow:0 0 8px #27e08a}
+.dot.busy{background:#ffd24a;box-shadow:0 0 8px #ffd24a;animation:pulse .7s infinite alternate}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+
+/* ───── decision cards ───── */
+.cards{display:grid; grid-template-columns:repeat(3,1fr); gap:22px}
+@media (max-width:860px){ .cards{grid-template-columns:1fr} }
+.cards .card{padding:20px 22px}
+.ch{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:12px}
+.ch .k{font:700 11px "Inter"; letter-spacing:1.1px; text-transform:uppercase; color:var(--mute)}
+.ch .v{font:700 15px ui-monospace,Consolas,monospace; color:var(--accent)}
+.ch .v.yes{color:var(--green)} .ch .v.no{color:var(--red)}
+
+.bar{display:grid; grid-template-columns:72px 1fr 40px; gap:9px; align-items:center; margin:7px 0; font-size:12px}
+.bar .l{text-align:right; color:#4e5c6d; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bar .t{height:13px; border-radius:8px; background:#e3e8f0; box-shadow:var(--in-sm); padding:2px}
+.bar .f{height:100%; width:0; border-radius:6px; transition:width .55s cubic-bezier(.15,.8,.2,1);
+  background:linear-gradient(90deg,#7aa2ff,#4a7df0);}
+.bar.win .f{background:linear-gradient(90deg,#57d08a,#1f9e5b)}
+.bar.win .l{font-weight:700; color:var(--green)}
+.bar .n{text-align:right; font:700 12px ui-monospace,Consolas,monospace; color:#3d4a5c}
+
+/* needle */
+.gauge{position:relative; height:28px; border-radius:12px; margin:6px 0 6px; box-shadow:var(--in-sm);
+  background:linear-gradient(90deg,#dfeee2 0%,#f1eec6 42%,#f6d6c0 74%,#f0b4ac 100%)}
+.gauge .seg{position:absolute; top:6px; bottom:6px; width:1px; background:rgba(40,50,63,.25)}
+.gauge .ndl{position:absolute; top:2px; bottom:2px; width:4px; margin-left:-2px; border-radius:3px;
+  background:var(--ink); box-shadow:0 0 0 2px #eef2f8; transition:left .55s cubic-bezier(.15,.8,.2,1)}
+.gauge-lb{display:flex; justify-content:space-between; font:600 10.5px ui-monospace,Consolas,monospace; color:var(--mute); white-space:nowrap; margin-bottom:6px}
+
+/* vote */
+.vote{display:flex; align-items:baseline; gap:12px; margin:2px 0 8px}
+.vote .big{font:800 34px/1 ui-monospace,Consolas,monospace; letter-spacing:.5px}
+.vote .big.yes{color:var(--green)} .vote .big.no{color:var(--red)}
+.vote .say{font-size:12px; color:var(--mute)}
+
+/* ───── chips ───── */
+.chips{display:flex; flex-wrap:wrap; gap:10px}
 .chip{
-  display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px;
-  border-radius:15px; cursor:pointer; font:600 11.5px var(--ui); color:#22303d;
-  border:1px solid #98a5b3;
-  background:linear-gradient(180deg,#fff 0%,#eef3f8 48%,#dde5ed 52%,#f4f8fb 100%);
-  box-shadow:inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.2);
+  border:none; cursor:pointer; border-radius:14px; padding:9px 15px;
+  font:600 12px "Inter",system-ui; color:#3d4a5c;
+  background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm);
+  display:inline-flex; align-items:center; gap:7px;
 }
-.chip:hover{border-color:#2f7fe0; color:var(--aqua-3); transform:translateY(-1px)}
-.chip:active{transform:translateY(1px)}
-.chip .fl{font-size:12px; line-height:1}
-.chip.lng{border-color:#b39cd8; background:linear-gradient(180deg,#fff,#f3edfc 48%,#e5d9f7 52%,#f9f5ff 100%)}
+.chip:hover{color:var(--accent)}
+.chip:active{box-shadow:var(--in-sm)}
+.chip .fl{font-size:13px}
 
-/* history */
-.hist{max-height:132px; overflow:auto; font-size:11.5px}
-.hist .h{display:flex; gap:8px; padding:4px 2px; border-bottom:1px dotted #b8c2cc; cursor:pointer; align-items:baseline}
-.hist .h:hover{background:#eef4fb}
-.hist .h b{color:var(--aqua-3); white-space:nowrap}
-.hist .h span{color:#4d5b68; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
-.hist .empty{color:#7b8794}
-
-/* ───────────── status bar ───────────── */
-.status{
-  display:flex; gap:8px; padding:8px 14px;
-  background:linear-gradient(180deg,#e0ddd4,#cbc8bf); border-top:1px solid #8f8c84;
-  font-size:11px; color:#3b3933;
+/* ───── tables ───── */
+.tbl{width:100%; border-collapse:separate; border-spacing:0 4px; font-size:12.5px}
+.tbl th{
+  text-align:left; font:700 10.5px "Inter"; letter-spacing:.9px; text-transform:uppercase;
+  color:var(--mute); padding:4px 10px 8px;
 }
-.status span{border:1px solid #a6a299; border-radius:4px; padding:2px 9px; background:#f1efea;
-  box-shadow:inset 0 1px 0 #fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.status .grow{flex:1}
+.tbl td{padding:8px 10px; background:#e6ebf3; color:#3e4c5d}
+.tbl tr td:first-child{border-radius:12px 0 0 12px}
+.tbl tr td:last-child{border-radius:0 12px 12px 0}
+.tbl tr:nth-child(odd) td{background:#eaefF6}
+.tbl td.num{font:700 12.5px ui-monospace,Consolas,monospace; color:#2f3d50}
+.tbl .win{color:var(--green)}
+.tbl .lose{color:var(--red)}
+.tbl .mute{color:var(--mute)}
 
-.hint{font-size:11px; color:var(--mute)}
-
-/* ───────────── product page sections ───────────── */
-.nav{display:flex; gap:4px; flex-wrap:wrap; padding:6px 14px; background:linear-gradient(180deg,#ecebe4,#dbd8cf); border-bottom:1px solid #8f8c84}
-.nav a{font:700 11px var(--hd); text-transform:uppercase; letter-spacing:.8px; color:#2a3c50; text-decoration:none; padding:5px 12px; border-radius:5px; border:1px solid transparent}
-.nav a:hover{background:#fff; border-color:#9aa6b3; box-shadow:inset 0 1px 0 #fff}
-.sub2{font-weight:400; text-transform:none; letter-spacing:0; color:#7b8794; margin-left:6px; font-size:11px}
-.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-bottom:12px}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px}
 @media (max-width:820px){ .stats{grid-template-columns:repeat(2,1fr)} }
-.stat{background:linear-gradient(180deg,#fff,#eef1f6); border:1px solid #9aa6b3; border-radius:8px;
-  padding:9px 11px; box-shadow:inset 0 1px 0 #fff, 0 1px 3px rgba(0,0,0,.14)}
-.stat b{display:block; font:700 21px/1.15 var(--mono); color:var(--aqua-3)}
-.stat span{display:block; font-size:10.5px; color:#5a6a7a; margin-top:2px}
-.stat.g b{color:var(--gel-4)}
-.tbl{width:100%; border-collapse:collapse; font-size:11.5px}
-.tbl th{font:700 10px var(--hd); text-transform:uppercase; letter-spacing:.8px; color:#3c4b5c; text-align:left;
-  padding:6px 8px; border-bottom:2px solid #9aa6b3; background:#eef1f5; position:sticky; top:0}
-.tbl td{padding:5px 8px; border-bottom:1px solid #d5dbe2}
-.tbl tr:nth-child(even) td{background:#f6f8fb}
-.tbl td.num{font-family:var(--mono); font-weight:700}
-.tbl .win{color:var(--gel-4)} .tbl .lose{color:#96352c}
-.tbl .mute{color:#7b8794}
-.twocols{display:grid; grid-template-columns:1fr 1fr; gap:12px}
-@media (max-width:880px){ .twocols{grid-template-columns:1fr} }
-.meth{margin:0; padding:0; list-style:none; font-size:11.5px}
-.meth li{display:flex; gap:9px; padding:6px 0; border-bottom:1px dotted #b8c2cc}
-.meth li b{color:var(--aqua-3); min-width:150px; display:inline-block}
-.meth li span{color:#3d4b59}
-.limits{margin:0; padding:0; list-style:none; font-size:11.5px}
-.limits li{padding:5px 0; border-bottom:1px dotted #d8c0bd; color:#5b3a36}
-.limits li b{color:#96352c}
-.big-split{display:flex; gap:12px; flex-wrap:wrap}
-.pill-ok{display:inline-block; font:700 10px var(--hd); text-transform:uppercase; letter-spacing:.6px;
-  padding:2px 8px; border-radius:999px; color:#fff; background:linear-gradient(180deg,#7ecb7a,#2a9d31 52%,#197a20); border:1px solid #14681b;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-.pill-no{background:linear-gradient(180deg,#ffb0a8,#d5302a 52%,#8f160f); border-color:#7c120c}
+.stat{background:linear-gradient(145deg,#eef2f8,#dbe2ee); border-radius:18px; padding:16px 18px; box-shadow:var(--out-sm)}
+.stat b{display:block; font:800 24px/1.1 ui-monospace,Consolas,monospace; color:var(--accent)}
+.stat.g b{color:var(--green)}
+.stat span{display:block; font-size:11px; color:var(--mute); margin-top:4px}
 
+/* ───── method list ───── */
+.meth{list-style:none; margin:0; padding:0}
+.meth li{display:flex; gap:14px; padding:10px 0; border-bottom:1px solid rgba(160,174,196,.35); font-size:12.5px}
+.meth li:last-child{border-bottom:none}
+.meth b{min-width:190px; color:var(--accent); font-weight:700}
+.meth span{color:#46546a}
+
+.limits{list-style:none; margin:0; padding:0}
+.limits li{padding:9px 0; border-bottom:1px solid rgba(160,174,196,.35); font-size:12.5px}
+.limits li:last-child{border-bottom:none}
+.limits b{color:var(--red)}
+
+.pills{display:flex; gap:12px; flex-wrap:wrap; margin-top:14px}
+.pill{
+  font:700 10.5px "Inter"; letter-spacing:.6px; text-transform:uppercase; color:var(--accent);
+  padding:8px 14px; border-radius:12px; background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm);
+}
+
+.hist{display:flex; flex-direction:column; gap:8px}
+.hitem{display:flex; gap:10px; align-items:baseline; padding:8px 14px; border-radius:12px;
+  background:#e3e8f0; box-shadow:var(--in-sm); cursor:pointer; font-size:12px}
+.hitem b{color:var(--accent); white-space:nowrap}
+.hitem span{color:#4e5c6d; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0}
+.empty{color:var(--mute); font-size:12px}
+
+.foot{text-align:center; color:var(--mute); font-size:11.5px; margin:28px 0 0}
+.foot b{color:#4e5c6d}
+a{color:var(--accent); text-decoration:none}
 </style>
 </head>
 <body>
+<div class="app">
 
-<div class="win">
-  <!-- title bar -->
-  <div class="tbar">
-    <div class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></div>
-    <div class="tt">param2-decide.exe<small>typed decisions · Param 2 Embedding</small></div>
-    <span class="tag blue">1 model call</span>
-    <span class="tag green">no LLM</span>
-  </div>
+  <header class="top">
+    <div class="logo">◆</div>
+    <div class="brand">
+      <h1>param2-decide</h1>
+      <p>typed decisions · Param 2 Embedding</p>
+    </div>
+    <div class="tags">
+      <span class="tag con">1 model call</span>
+      <span class="tag">no LLM</span>
+      <span class="tag">no training</span>
+    </div>
+  </header>
 
-
-  <nav class="nav">
-    <a href="#demo">▸ demo</a><a href="#results">results</a><a href="#langs">11 languages</a>
-    <a href="#method">what we built</a><a href="#limits">limits</a>
-  </nav>
-
-  <div class="content" id="demo">
-    <!-- composer + LCD -->
-    <div class="top">
-      <section class="panel">
-        <div class="ph"><span class="n">1</span> the message</div>
-        <textarea id="state" spellcheck="false" placeholder="Type a customer message…">I was charged twice for the same order and I want my money back. This is the third time I am writing and I am absolutely furious!</textarea>
-        <div class="meta">
-          <span id="cc">0 chars</span>
-          <span>one embedding call · nothing trained</span>
-        </div>
-        <div class="acts">
-          <button class="btn primary" id="go" onclick="go()">▶&nbsp;Decide</button>
-          <button class="btn ghost" onclick="clearAll()">Clear</button>
-          <button class="btn ghost" onclick="surprise()">🎲 Surprise</button>
-          <button class="btn ghost" onclick="copyJSON()">⧉ JSON</button>
-          <span class="hint">Ctrl+Enter</span>
-        </div>
-      </section>
-
-      <aside class="panel">
-        <div class="ph"><span class="n">2</span> readout</div>
-        <div class="lcd">
-          <div class="row"><span><i class="led" id="led"></i><span id="lcdState">IDLE</span></span><span id="lcdMs">— ms</span></div>
-          <pre id="lcdOut">· · ·  press DECIDE  · · ·</pre>
-        </div>
-        <div class="meta" style="margin-top:7px"><span id="usage">waiting for a message</span></div>
-      </aside>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="card">
+      <span class="lbl">the message</span>
+      <textarea id="state" spellcheck="false" placeholder="Type a customer message…">I was charged twice for the same order and I want my money back. This is the third time I am writing and I am absolutely furious!</textarea>
+      <div class="between"><span id="cc">0 chars</span><span>one embedding call · nothing trained</span></div>
+      <div class="row">
+        <button class="btn primary" id="go" onclick="go()">▶ Decide</button>
+        <button class="btn" onclick="clearAll()">Clear</button>
+        <button class="btn" onclick="surprise()">🎲 Surprise</button>
+        <button class="btn" onclick="copyJSON()">⧉ Copy JSON</button>
+        <span class="hint">Ctrl+Enter</span>
+      </div>
     </div>
 
-    <!-- results -->
-    <section class="panel">
-      <div class="ph"><span class="n">3</span> decision</div>
-      <div id="result" class="hint">Press <b>Decide</b> — the three answers appear here.</div>
-    </section>
-
-    <!-- examples -->
-    <section class="panel">
-      <div class="ph"><span class="n">4</span> try an example <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#7b8794">— click to run</span></div>
-      <div class="chips" id="examples"></div>
-    </section>
-
-    <!-- history -->
-    <section class="panel">
-      <div class="ph">history <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#7b8794">— click to re-open</span></div>
-      <div class="hist" id="history"><div class="empty">no decisions yet.</div></div>
-    </section>
-
-    <!-- RESULTS -->
-    <section class="panel" id="results">
-      <div class="ph">results <span class="sub2">held-out · live Param 2 API · zero training</span></div>
-      <div class="stats">
-        <div class="stat"><b>93.3</b><span>BANKING77 skill · Decoice 93.9</span></div>
-        <div class="stat"><b>94.6</b><span>CLINC150 skill · Decoice 97.0</span></div>
-        <div class="stat g"><b>11</b><span>Indian languages measured</span></div>
-        <div class="stat g"><b>58.0</b><span>HoVer skill · was 4.8</span></div>
-        <div class="stat"><b>0.863</b><span>SMS-spam F1 · TF-IDF+LR 0.796</span></div>
-        <div class="stat"><b>215 ms</b><span>decision latency (warm)</span></div>
-        <div class="stat"><b>0.02 ms</b><span>repeat-state cache hit</span></div>
-        <div class="stat"><b>1.35</b><span>cost per 1k decisions</span></div>
+    <div class="card">
+      <span class="lbl">readout</span>
+      <div class="screen">
+        <div class="sr"><span><i class="dot" id="led"></i><span id="lcdState">IDLE</span></span><span id="lcdMs">— ms</span></div>
+        <pre id="lcdOut">· · ·  press DECIDE  · · ·</pre>
       </div>
-      <table class="tbl">
-        <thead><tr><th>benchmark</th><th>metric</th><th>ours</th><th>reference</th></tr></thead>
-        <tbody>
-          <tr><td>BANKING77 (77 options, 128 ex./class)</td><td>skill</td><td class="num win">93.3</td><td>Decoice 93.9 · Jev 79.7</td></tr>
-          <tr><td>CLINC150 (150 options)</td><td>skill</td><td class="num win">94.6</td><td>Decoice 97.0 · Jev 89.9</td></tr>
-          <tr><td>MASSIVE en / hi / bn (60 options)</td><td>accuracy</td><td class="num win">0.820 / 0.752 / 0.725</td><td>Prism 0.93 (en)</td></tr>
-          <tr><td>SST-5 (score, 5 levels)</td><td>MAE / ±1</td><td class="num win">0.654 / 0.847</td><td class="mute">—</td></tr>
-          <tr><td>SST-2 (noul)</td><td>acc / ECE</td><td class="num">0.81 / 0.05</td><td class="mute">—</td></tr>
-          <tr><td>SMS spam (bank + CV bias)</td><td>F1</td><td class="num win">0.863</td><td>TF-IDF+LR 0.796</td></tr>
-          <tr><td>HoVer claim verification</td><td>skill</td><td class="num win">58.0</td><td>Jev 53.8 · Decoice 79.5</td></tr>
-          <tr><td>Amazon ESCI</td><td>skill</td><td class="num">32.7</td><td>Decoice 53.7 · Jev 45.6</td></tr>
-          <tr><td>FinEntity</td><td>skill</td><td class="num lose">27.8</td><td>Decoice 90.4</td></tr>
-          <tr><td>ContractNLI</td><td>skill</td><td class="num lose">12.3</td><td>Decoice 79.2</td></tr>
-          <tr><td>20k-token document</td><td>acc + span</td><td class="num win">0.875 — verbatim clause</td><td>whole-doc vector 0.50</td></tr>
-          <tr><td>10 real jobs (routing→moderation→escalation)</td><td>pass</td><td class="num win">10/10</td><td class="mute">—</td></tr>
-          <tr><td>jailbreak guardrail (zero-shot)</td><td>acc / F1</td><td class="num">0.79 / 0.81</td><td class="mute">—</td></tr>
-        </tbody>
-      </table>
-      <div class="hint" style="margin-top:8px">12 of 44 Decision Index tasks scored · comparisons are Decoice 1.0.0 / Prism / Jev 1.14 published numbers</div>
-    </section>
+      <div class="hint" id="usage" style="margin-top:11px">waiting for a message</div>
+    </div>
+  </section>
 
-    <!-- LANGUAGES -->
-    <section class="panel" id="langs">
-      <div class="ph">11 Indian languages <span class="sub2">zero-shot · same English descriptions · per-language conformal τ</span></div>
-      <table class="tbl">
-        <thead><tr><th>language</th><th>task</th><th>acc</th><th>τ</th><th>coverage</th><th>acc@kept</th></tr></thead>
-        <tbody>
-          <tr><td>English</td><td>MASSIVE intent</td><td class="num">0.820</td><td>0.127</td><td>76%</td><td>90.3%</td></tr>
-          <tr><td>हिन्दी</td><td>MASSIVE intent</td><td class="num">0.752</td><td>0.120</td><td>75%</td><td>90.2%</td></tr>
-          <tr><td>বাংলা</td><td>MASSIVE intent</td><td class="num">0.725</td><td>0.162</td><td>50%</td><td>90.0%</td></tr>
-          <tr><td>ಕನ್ನಡ</td><td>MASSIVE intent</td><td class="num">0.590</td><td>0.171</td><td>28%</td><td>90.4%</td></tr>
-          <tr><td>മലയാളം</td><td>MASSIVE intent</td><td class="num">0.613</td><td>0.179</td><td>25%</td><td>90.7%</td></tr>
-          <tr><td>தமிழ்</td><td>MASSIVE intent</td><td class="num">0.580</td><td>0.171</td><td>24%</td><td>90.1%</td></tr>
-          <tr><td>తెలుగు</td><td>MASSIVE intent</td><td class="num">0.600</td><td>0.194</td><td>24%</td><td>90.4%</td></tr>
-          <tr><td>اردو</td><td>MASSIVE intent</td><td class="num">0.590</td><td>0.289</td><td>8%</td><td>91.7%</td></tr>
-          <tr><td>मराठी</td><td>inltkh news</td><td class="num">0.813</td><td>0.538</td><td>62%</td><td>90.4%</td></tr>
-          <tr><td>ગુજરાતી</td><td>inltkh news</td><td class="num">0.883</td><td>0.410</td><td>97%</td><td>90.0%</td></tr>
-          <tr><td>ਪੰਜਾਬੀ</td><td>IndicNLPNews</td><td class="num">0.950</td><td>0.295</td><td>100%</td><td>95.0%</td></tr>
-          <tr><td>ଓଡ଼ିଆ</td><td>IndicNLPNews</td><td class="num">0.903</td><td>0.307</td><td>100%</td><td>90.3%</td></tr>
-          <tr><td>অসমীয়া</td><td>IndicSentiment</td><td class="num">0.563</td><td>0.756</td><td>0%</td><td class="mute">—</td></tr>
-        </tbody>
-      </table>
-      <div class="hint" style="margin-top:8px">Same English option descriptions across every language — the Param 2 space is shared. τ is the conformal gate threshold: above it the answer is accepted, below it goes to a human. Coverage varies by language; <b>accuracy on accepted items is ~90% everywhere</b>.</div>
-    </section>
+  <!-- DECISION CARDS -->
+  <section class="cards" id="cards" style="margin-top:22px">
+    <div class="card" style="grid-column:1/-1">
+      <span class="lbl">decision <small>— three answers from one embedding</small></span>
+      <div id="result" class="hint">Press <b>Decide</b></div>
+    </div>
+  </section>
 
-    <!-- WHAT WE BUILT -->
-    <section class="panel" id="method">
-      <div class="ph">what we built <span class="sub2">every method here was measured before it was kept</span></div>
-      <ul class="meth">
-        <li><b>7-template ensemble</b><span>option descriptions rephrased 7 ways and averaged — zero-shot BANKING77 61.4 → 64.5</span></li>
-        <li><b>transductive adapt()</b><span>self-training + LDA on an unlabelled batch — zero-shot 64.5 → 73.4</span></li>
-        <li><b>CV-selected readout</b><span>centroid / max-exemplar / shrinkage-LDA+kNN / hybrid — picked by 3-fold CV on the bank · BANKING77 85.5 → 93.3</span></li>
-        <li><b>binary bias</b><span>threshold moving for skewed 2-option questions (2409.19751) — spam F1 0.745 → 0.863</span></li>
-        <li><b>isotonic score readout</b><span>MAE 0.833 → 0.654, ±1 0.620 → 0.847 on SST-5</span></li>
-        <li><b>per-language conformal τ</b><span>13 (question × language) groups, accuracy on kept items ≈ 90% in every one</span></li>
-        <li><b>sentence MaxSim + BM25 prefilter</b><span>20k-token document 0.875 with the clause quoted verbatim (whole-doc vector 0.50) · 700 sentences in 0.2 s</span></li>
-        <li><b>semantic cache</b><span>normalised text + Jaccard LRU — 0.02 ms on a repeat, 209 ms without</span></li>
-        <li><b>span verification</b><span>every factual answer checked against the sentence it came from; Indic digits folded (₹47,500 = ४७,५००)</span></li>
-        <li><b>feedback refit</b><span>human corrections re-fit τ and persist (2610.18813)</span></li>
-        <li><b>search tool</b><span>Wikipedia search for evidence when the state lacks it</span></li>
-        <li><b>persistent connection</b><span>2,300 ms → 215 ms decision latency</span></li>
-      </ul>
-      <div class="hint" style="margin-top:8px">Also tried and rejected (measured, in the repo): CSLS hubness, k-means prototypes, Sinkhorn, PRF, ConceptNet graph, linear probes, instruction conditioning, 12 templates, prompt ensembling, transductive clustering …</div>
-    </section>
+  <!-- EXAMPLES -->
+  <section class="card">
+    <span class="lbl">try an example <small>— click to run · 15 examples, 9 languages</small></span>
+    <div class="chips" id="examples"></div>
+  </section>
 
-    <!-- LIMITS -->
-    <section class="panel" id="limits">
-      <div class="ph">honest limits <span class="sub2">measured — not marketing</span></div>
-      <div class="twocols">
-        <ul class="limits">
-          <li><b>reasoning tasks are at chance</b> — WinoGrande 14.0 (Decoice 90.5), ANLI 8.5 (70.1), MMLU 9.3, HellaSwag −1.3, ARC-Challenge 6.8</li>
-          <li><b>zero-shot classification 73.4</b> vs Decoice 93.9 — the rest is trained weights</li>
-          <li><b>language identification impossible</b> by construction — Param 2 maps all languages into one space</li>
-        </ul>
-        <ul class="limits">
-          <li><b>12 of 44 Decision Index tasks scored</b> — the rest need a 17 GB suite rebuild or gated data</li>
-          <li><b>FinEntity 27.8 · ContractNLI 12.3 · ESCI 32.7</b> — behind the hosted models on NLI-type tasks</li>
-          <li><b>7 rounds of attempts</b> recorded in <code>DI_ALL.md</code> — 25 signals, 2 probes, retrieval corpus, search, knowledge graph</li>
-        </ul>
-      </div>
-      <div style="margin-top:10px">
-        <span class="pill-ok">one model call · Param 2 Embedding</span>
-        <span class="pill-ok">no LLM · no other embedder · no re-ranker</span>
-        <span class="pill-ok">no training</span>
-      </div>
-    </section>
-  </div>
+  <!-- HISTORY -->
+  <section class="card">
+    <span class="lbl">history <small>— click to re-open</small></span>
+    <div class="hist" id="history"><div class="empty">no decisions yet.</div></div>
+  </section>
 
-  <div class="status">
-    <span>Param 2 Embedding · 1 call per decision</span>
-    <span class="grow" id="s2">ready</span>
-    <span id="s3">0 ms</span>
-  </div>
+  <!-- RESULTS -->
+  <section class="card">
+    <span class="lbl">results <small>— held-out · live Param 2 API · zero training</small></span>
+    <div class="stats">
+      <div class="stat"><b>93.3</b><span>BANKING77 skill · Decoice 93.9</span></div>
+      <div class="stat"><b>94.6</b><span>CLINC150 skill · Decoice 97.0</span></div>
+      <div class="stat g"><b>11</b><span>Indian languages measured</span></div>
+      <div class="stat g"><b>58.0</b><span>HoVer skill · was 4.8</span></div>
+      <div class="stat"><b>0.863</b><span>SMS-spam F1 · TF-IDF+LR 0.796</span></div>
+      <div class="stat"><b>215 ms</b><span>decision latency (warm)</span></div>
+      <div class="stat"><b>0.02 ms</b><span>repeat-state cache hit</span></div>
+      <div class="stat"><b>1.35</b><span>cost per 1k decisions</span></div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>benchmark</th><th>metric</th><th>ours</th><th>reference</th></tr></thead>
+      <tbody>
+        <tr><td>BANKING77 (77 options, 128 ex./class)</td><td>skill</td><td class="num win">93.3</td><td>Decoice 93.9 · Jev 79.7</td></tr>
+        <tr><td>CLINC150 (150 options)</td><td>skill</td><td class="num win">94.6</td><td>Decoice 97.0 · Jev 89.9</td></tr>
+        <tr><td>MASSIVE en / hi / bn (60 options)</td><td>accuracy</td><td class="num win">0.820 / 0.752 / 0.725</td><td>Prism 0.93 (en)</td></tr>
+        <tr><td>SST-5 (score, 5 levels)</td><td>MAE / ±1</td><td class="num win">0.654 / 0.847</td><td class="mute">—</td></tr>
+        <tr><td>SST-2 (noul)</td><td>acc / ECE</td><td class="num">0.81 / 0.05</td><td class="mute">—</td></tr>
+        <tr><td>SMS spam (bank + CV bias)</td><td>F1</td><td class="num win">0.863</td><td>TF-IDF+LR 0.796</td></tr>
+        <tr><td>HoVer claim verification</td><td>skill</td><td class="num win">58.0</td><td>Jev 53.8 · Decoice 79.5</td></tr>
+        <tr><td>Amazon ESCI</td><td>skill</td><td class="num">32.7</td><td>Decoice 53.7 · Jev 45.6</td></tr>
+        <tr><td>FinEntity</td><td>skill</td><td class="num lose">27.8</td><td>Decoice 90.4</td></tr>
+        <tr><td>ContractNLI</td><td>skill</td><td class="num lose">12.3</td><td>Decoice 79.2</td></tr>
+        <tr><td>20k-token document</td><td>acc + span</td><td class="num win">0.875 — verbatim clause</td><td>whole-doc vector 0.50</td></tr>
+        <tr><td>10 real jobs (routing→moderation→escalation)</td><td>pass</td><td class="num win">10/10</td><td class="mute">—</td></tr>
+        <tr><td>jailbreak guardrail (zero-shot)</td><td>acc / F1</td><td class="num">0.79 / 0.81</td><td class="mute">—</td></tr>
+      </tbody>
+    </table>
+    <div class="hint" style="margin-top:12px">12 of 44 Decision Index tasks scored · references are Decoice 1.0.0 / Prism / Jev 1.14 published numbers</div>
+  </section>
+
+  <!-- LANGUAGES -->
+  <section class="card">
+    <span class="lbl">11 Indian languages <small>— zero-shot · same English descriptions · per-language conformal τ</small></span>
+    <table class="tbl">
+      <thead><tr><th>language</th><th>task</th><th>acc</th><th>τ</th><th>coverage</th><th>acc@kept</th></tr></thead>
+      <tbody>
+        <tr><td>English</td><td>MASSIVE intent</td><td class="num">0.820</td><td>0.127</td><td>76%</td><td>90.3%</td></tr>
+        <tr><td>हिन्दी</td><td>MASSIVE intent</td><td class="num">0.752</td><td>0.120</td><td>75%</td><td>90.2%</td></tr>
+        <tr><td>বাংলা</td><td>MASSIVE intent</td><td class="num">0.725</td><td>0.162</td><td>50%</td><td>90.0%</td></tr>
+        <tr><td>ಕನ್ನಡ</td><td>MASSIVE intent</td><td class="num">0.590</td><td>0.171</td><td>28%</td><td>90.4%</td></tr>
+        <tr><td>മലയാളം</td><td>MASSIVE intent</td><td class="num">0.613</td><td>0.179</td><td>25%</td><td>90.7%</td></tr>
+        <tr><td>தமிழ்</td><td>MASSIVE intent</td><td class="num">0.580</td><td>0.171</td><td>24%</td><td>90.1%</td></tr>
+        <tr><td>తెలుగు</td><td>MASSIVE intent</td><td class="num">0.600</td><td>0.194</td><td>24%</td><td>90.4%</td></tr>
+        <tr><td>اردو</td><td>MASSIVE intent</td><td class="num">0.590</td><td>0.289</td><td>8%</td><td>91.7%</td></tr>
+        <tr><td>मराठी</td><td>inltkh news</td><td class="num">0.813</td><td>0.538</td><td>62%</td><td>90.4%</td></tr>
+        <tr><td>ગુજરાતી</td><td>inltkh news</td><td class="num">0.883</td><td>0.410</td><td>97%</td><td>90.0%</td></tr>
+        <tr><td>ਪੰਜਾਬੀ</td><td>IndicNLPNews</td><td class="num">0.950</td><td>0.295</td><td>100%</td><td>95.0%</td></tr>
+        <tr><td>ଓଡ଼ିଆ</td><td>IndicNLPNews</td><td class="num">0.903</td><td>0.307</td><td>100%</td><td>90.3%</td></tr>
+        <tr><td>অসমীয়া</td><td>IndicSentiment</td><td class="num">0.563</td><td>0.756</td><td>0%</td><td class="mute">—</td></tr>
+      </tbody>
+    </table>
+    <div class="hint" style="margin-top:12px">Same English option descriptions across every language — the Param 2 space is shared. τ is the conformal gate: above it the answer is accepted, below it goes to a human. Coverage varies by language; accuracy on accepted items is ~90% everywhere.</div>
+  </section>
+
+  <!-- WHAT WE BUILT -->
+  <section class="card">
+    <span class="lbl">what we built <small>— every method measured before it was kept</small></span>
+    <ul class="meth">
+      <li><b>7-template ensemble</b><span>option descriptions rephrased 7 ways and averaged — zero-shot BANKING77 61.4 → 64.5</span></li>
+      <li><b>transductive adapt()</b><span>self-training + LDA on an unlabelled batch — zero-shot 64.5 → 73.4</span></li>
+      <li><b>CV-selected readout</b><span>centroid / max-exemplar / shrinkage-LDA+kNN / hybrid — picked by 3-fold CV on the bank · BANKING77 85.5 → 93.3</span></li>
+      <li><b>binary bias</b><span>threshold moving for skewed 2-option questions (2409.19751) — spam F1 0.745 → 0.863</span></li>
+      <li><b>isotonic score readout</b><span>MAE 0.833 → 0.654, ±1 0.620 → 0.847 on SST-5</span></li>
+      <li><b>per-language conformal τ</b><span>13 (question × language) groups, accuracy on kept items ≈ 90% in every one</span></li>
+      <li><b>sentence MaxSim + BM25 prefilter</b><span>20k-token document 0.875 with the clause quoted verbatim (whole-doc vector 0.50) · 700 sentences in 0.2 s</span></li>
+      <li><b>semantic cache</b><span>normalised text + Jaccard LRU — 0.02 ms on a repeat, 209 ms without</span></li>
+      <li><b>span verification</b><span>every factual answer checked against the sentence it came from; Indic digits folded (₹47,500 = ४७,५००)</span></li>
+      <li><b>feedback refit</b><span>human corrections re-fit τ and persist (2610.18813)</span></li>
+      <li><b>search tool</b><span>Wikipedia search for evidence when the state lacks it</span></li>
+      <li><b>persistent connection</b><span>2,300 ms → 215 ms decision latency</span></li>
+    </ul>
+    <div class="hint" style="margin-top:12px">Also tried and rejected (measured, in the repo): CSLS hubness, k-means prototypes, Sinkhorn, PRF, ConceptNet graph, linear probes, instruction conditioning, 12 templates, prompt ensembling, transductive clustering …</div>
+  </section>
+
+  <!-- LIMITS -->
+  <section class="card">
+    <span class="lbl">honest limits <small>— measured, not marketing</small></span>
+    <ul class="limits">
+      <li><b>reasoning tasks are at chance</b> — WinoGrande 14.0 (Decoice 90.5), ANLI 8.5 (70.1), MMLU 9.3, HellaSwag −1.3, ARC-Challenge 6.8</li>
+      <li><b>zero-shot classification 73.4</b> vs Decoice 93.9 — the rest is trained weights</li>
+      <li><b>language identification impossible</b> by construction — Param 2 maps all languages into one space</li>
+      <li><b>12 of 44 Decision Index tasks scored</b> — the rest need a 17 GB suite rebuild or gated data</li>
+      <li><b>FinEntity 27.8 · ContractNLI 12.3 · ESCI 32.7</b> — behind the hosted models on NLI-type tasks</li>
+    </ul>
+    <div class="pills">
+      <span class="pill">one model call · Param 2 Embedding</span>
+      <span class="pill">no LLM · no other embedder · no re-ranker</span>
+      <span class="pill">no training</span>
+    </div>
+  </section>
+
+  <div class="foot">param2-decide · <b>Param 2 Embedding</b> is the only model called · <a href="https://bharatgen.com/events/embeddathon/">BharatGen Embeddathon 2026</a></div>
 </div>
 
 <script>
-/* ───────────────────────── examples (15, 9 languages) ───────────────────────── */
+/* ───────────── examples: 15, 9 languages ───────────── */
 const EX = [
   {f:"🇬🇧", t:"billing · refund", s:"I was charged twice for the same order and I want my money back."},
   {f:"🇬🇧", t:"angry customer", s:"This is the third time I am writing and I am absolutely furious!"},
@@ -446,77 +377,63 @@ const EX = [
   {f:"🇮🇳", t:"ಕನ್ನಡ", s:"ನನ್ನ ಹಣ ಎರಡು ಬಾರಿ ಕಟ್ಟಲಾಗಿದೆ, ಮರುಪಾವತಿ ಬೇಕು."},
   {f:"🇮🇳", t:"తెలుగు", s:"నా డబ్బు రెండుసార్లు తీసుకున్నారు, రీఫండ్ కావాలి."},
 ];
-
 const el = id => document.getElementById(id);
 const exEl = el('examples');
 EX.forEach(e=>{
   const b=document.createElement('button');
-  b.className='chip' + (/[\u0900-\u0DFF]/.test(e.t)?' lng':'');
+  b.className='chip';
   b.innerHTML='<span class="fl">'+e.f+'</span>'+e.t;
   b.title=e.s;
-  b.onclick=()=>{ el('state').value=e.s; go(); };
+  b.onclick=()=>{ el('state').value=e.s; el('cc').textContent=e.s.length+' chars'; go(); };
   exEl.appendChild(b);
 });
 
-/* ───────────────────────── rendering ───────────────────────── */
+/* ───────────── rendering ───────────── */
 const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct = x => Math.round(x*100);
-
-function bar(name, p, win){
+function bar(name,p,win){
   return '<div class="bar'+(win?' win':'')+'"><div class="l">'+esc(name)+'</div>'
        + '<div class="t"><div class="f" style="width:'+(p*100).toFixed(1)+'%"></div></div>'
        + '<div class="n">'+pct(p)+'%</div></div>';
 }
-
 function render(j){
   const r=el('result'), a=j.answers||{};
-  let h='<div class="res-grid">';
-
-  /* intent */
+  let h='<div class="cards" style="grid-template-columns:repeat(3,1fr)">';
   const it=a.intent||{};
   if(it.type==='choice'){
-    const pick=it.choice;
-    h+='<div class="card"><div class="hd"><span class="k">intent</span><span class="v">'+esc(pick)+'</span></div>';
-    Object.entries(it.probabilities).sort((x,y)=>y[1]-x[1])
-      .forEach(([o,p])=>{ h+=bar(o,p,o===pick); });
+    h+='<div class="card"><div class="ch"><span class="k">intent</span><span class="v">'+esc(it.choice)+'</span></div>';
+    Object.entries(it.probabilities).sort((x,y)=>y[1]-x[1]).forEach(([o,p])=>{h+=bar(o,p,o===it.choice);});
     h+='</div>';
   }
-
-  /* urgency */
   const ur=a.urgency||{};
   if(ur.type==='score'){
     const s=ur.score;
-    h+='<div class="card"><div class="hd"><span class="k">urgency</span><span class="v">level '+s.toFixed(2)+' / 3</span></div>';
-    h+='<div class="gauge"><div class="seg" style="left:25%"></div><div class="seg" style="left:50%"></div><div class="seg" style="left:75%"></div>'
-     + '<div class="ndl" style="left:'+(s/3*100).toFixed(1)+'%"></div></div>';
+    h+='<div class="card"><div class="ch"><span class="k">urgency</span><span class="v">level '+s.toFixed(2)+' / 3</span></div>';
+    h+='<div class="gauge"><div class="seg" style="left:25%"></div><div class="seg" style="left:50%"></div><div class="seg" style="left:75%"></div><div class="ndl" style="left:'+(s/3*100).toFixed(1)+'%"></div></div>';
     h+='<div class="gauge-lb"><span>routine</span><span>1</span><span>2</span><span>critical</span></div>';
-    Object.entries(ur.probabilities).sort((x,y)=>x[0].localeCompare(y[0]))
-      .forEach(([o,p])=>{ h+=bar(o,p,false); });
+    Object.entries(ur.probabilities).sort((x,y)=>x[0].localeCompare(y[0])).forEach(([o,p])=>{h+=bar(o,p,false);});
     h+='</div>';
   }
-
-  /* angry */
   const an=a.angry||{};
   if(an.type==='noul'){
     const p=an.noul, yes=p>=0.5;
-    h+='<div class="card"><div class="hd"><span class="k">angry</span><span class="v '+(yes?'no':'yes')+'">'+(yes?'YES':'NO')+'</span></div>';
+    h+='<div class="card"><div class="ch"><span class="k">angry</span><span class="v '+(yes?'no':'yes')+'">'+(yes?'YES':'NO')+'</span></div>';
     h+='<div class="vote"><span class="big '+(yes?'yes':'no')+'">'+(yes?'YES':'NO')+'</span><span class="say">p(yes) = '+p.toFixed(2)+'</span></div>';
-    h+='<div style="margin-top:8px">'+bar('p(yes)',p,yes)+bar('p(no)',1-p,!yes)+'</div>';
+    h+=bar('p(yes)',p,yes)+bar('p(no)',1-p,!yes);
     h+='</div>';
   }
   h+='</div>';
   r.innerHTML=h;
 }
-
 function lcdSummary(j){
-  const a=j.answers||{}; const lines=[];
-  if(a.intent) lines.push('intent   → '+(a.intent.choice||'?')+'   '+(pct(a.intent.confidence)+'%'));
-  if(a.urgency) lines.push('urgency  → '+a.urgency.score.toFixed(2)+' / 3');
-  if(a.angry) lines.push('angry    → '+(a.angry.noul>=0.5?'YES':'NO ')+'   p='+a.angry.noul.toFixed(2));
-  return lines.join('\n');
+  const a=j.answers||{}, L=[];
+  if(a.intent) L.push('intent   → '+(a.intent.choice||'?')+'   '+pct(a.intent.confidence)+'%');
+  if(a.urgency) L.push('urgency  → '+a.urgency.score.toFixed(2)+' / 3');
+  if(a.angry) L.push('angry    → '+(a.angry.noul>=0.5?'YES':'NO ')+'   p='+a.angry.noul.toFixed(2));
+  return L.join('\n');
 }
 
-/* ───────────────────────── state ───────────────────────── */
+/* ───────────── state & api ───────────── */
 let busy=false, last=null, hist=[];
 el('state').addEventListener('input', ()=>{ el('cc').textContent=el('state').value.length+' chars'; });
 
@@ -524,63 +441,45 @@ async function go(){
   if(busy) return; busy=true;
   const st=el('state').value.trim();
   if(!st){ el('result').innerHTML='<span class="hint">Type a message first.</span>'; busy=false; return; }
-
   const g=el('go'); g.disabled=true; g.textContent='… deciding';
-  el('led').className='led busy';
-  el('lcdState').textContent='WORKING'; el('lcdMs').textContent='… ms';
-  el('lcdOut').textContent='contacting Param 2 Embedding…';
-  el('s2').textContent='calling /v1/embeddings…';
-
+  el('led').className='dot busy'; el('lcdState').textContent='WORKING'; el('lcdMs').textContent='… ms';
+  el('lcdOut').textContent='calling Param 2 Embedding…';
   const t0=performance.now();
   try{
     const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st})});
-    const j=await res.json();
-    const ms=Math.round(performance.now()-t0);
-    el('s3').textContent=ms+' ms';
+    const j=await res.json(); const ms=Math.round(performance.now()-t0);
+    el('lcdMs').textContent=ms+' ms';
     if(!res.ok||j.error){
-      el('result').innerHTML='<b style="color:#9c1a12">'+esc(j.error||('HTTP '+res.status))+'</b>';
-      el('lcdState').textContent='ERROR'; el('lcdMs').textContent=ms+' ms';
-      el('lcdOut').textContent='error: '+(j.error||res.status);
+      el('result').innerHTML='<b style="color:#cf4a3d">'+esc(j.error||('HTTP '+res.status))+'</b>';
+      el('lcdState').textContent='ERROR'; el('lcdOut').textContent='error: '+(j.error||res.status);
     } else {
       last=j; render(j); pushHistory(st,j);
-      el('lcdState').textContent='OK'; el('lcdMs').textContent=ms+' ms';
-      el('lcdOut').textContent=lcdSummary(j);
+      el('lcdState').textContent='OK'; el('lcdOut').textContent=lcdSummary(j);
       el('usage').textContent='embedding tokens: '+(j.usage?j.usage.prompt_tokens:'?')+' · one model call';
-      el('s2').textContent='decided';
     }
   }catch(e){
-    el('result').innerHTML='<b style="color:#9c1a12">'+esc(e)+'</b>';
-    el('lcdState').textContent='NET ERROR'; el('lcdMs').textContent='—';
+    el('result').innerHTML='<b style="color:#cf4a3d">'+esc(e)+'</b>';
+    el('lcdState').textContent='NET ERROR';
   }
-  el('led').className='led';
-  g.disabled=false; g.innerHTML='▶&nbsp;Decide'; busy=false;
+  el('led').className='dot';
+  g.disabled=false; g.textContent='▶ Decide'; busy=false;
 }
-
 function pushHistory(st,j){
-  const a=j.answers||{}; const bits=[];
-  if(a.intent) bits.push(a.intent.choice||'?');
-  if(a.angry) bits.push('angry '+(a.angry.noul>=0.5?'yes':'no'));
-  if(a.urgency) bits.push('u '+a.urgency.score.toFixed(1));
-  hist.unshift({t:st.slice(0,80), b:bits.join(' · '), raw:j}); hist=hist.slice(0,8);
-  const h=el('history');
-  h.innerHTML=hist.map((x,i)=>'<div class="h" data-i="'+i+'"><b>'+esc(x.b)+'</b><span>'+esc(x.t)+'</span></div>').join('');
-  [...h.querySelectorAll('.h')].forEach(x=>x.onclick=()=>render(hist[+x.dataset.i].raw));
+  const a=j.answers||{}; const b=[];
+  if(a.intent) b.push(a.intent.choice||'?');
+  if(a.angry) b.push('angry '+(a.angry.noul>=0.5?'yes':'no'));
+  if(a.urgency) b.push('u '+a.urgency.score.toFixed(1));
+  hist.unshift({t:st.slice(0,80), b:b.join(' · '), raw:j}); hist=hist.slice(0,6);
+  el('history').innerHTML=hist.map((x,i)=>'<div class="hitem" data-i="'+i+'"><b>'+esc(x.b)+'</b><span>'+esc(x.t)+'</span></div>').join('');
+  [...el('history').querySelectorAll('.hitem')].forEach(x=>x.onclick=()=>render(hist[+x.dataset.i].raw));
 }
-
 function surprise(){ const e=EX[Math.floor(Math.random()*EX.length)]; el('state').value=e.s; el('cc').textContent=e.s.length+' chars'; go(); }
-function copyJSON(){
-  if(!last) return;
-  try{ navigator.clipboard.writeText(JSON.stringify(last,null,2)); }catch(e){}
-  const u=el('usage'), old=u.textContent;
-  u.textContent='JSON copied ✓'; setTimeout(()=>u.textContent=old, 1200);
-}
+function copyJSON(){ if(!last) return; try{navigator.clipboard.writeText(JSON.stringify(last,null,2));}catch(e){} const u=el('usage'),o=u.textContent; u.textContent='JSON copied ✓'; setTimeout(()=>u.textContent=o,1200); }
 function clearAll(){
   el('state').value=''; el('cc').textContent='0 chars';
-  el('result').innerHTML='<span class="hint">Press <b>Decide</b> — the three answers appear here.</span>';
+  el('result').innerHTML='<span class="hint">Press <b>Decide</b></span>';
   el('lcdState').textContent='IDLE'; el('lcdMs').textContent='— ms';
-  el('lcdOut').textContent='· · ·  press DECIDE  · · ·';
-  el('usage').textContent='waiting for a message';
-  el('s3').textContent='0 ms'; el('s2').textContent='ready';
+  el('lcdOut').textContent='· · ·  press DECIDE  · · ·'; el('usage').textContent='waiting for a message';
 }
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter') go(); });
 window.addEventListener('load', ()=>{ el('cc').textContent=el('state').value.length+' chars'; if(el('state').value.trim()) go(); });
