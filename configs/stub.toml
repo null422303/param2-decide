@@ -1,0 +1,12 @@
+[embedder]
+# Local stand-in server (tests/stub_api.py). Same shape as configs/qwen3.toml and
+# configs/param2.toml; only base_url/model/style differ between them.
+base_url    = "http://127.0.0.1:8071/v1"
+model       = "stub/param2-embed"
+api_key_env = "NONE"
+api_key     = "stub"
+style       = "field"
+dimensions  = 64
+dim         = 32
+hubness     = "center"
+batch       = 16

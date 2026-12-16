@@ -1,0 +1,12 @@
+[embedder]
+# The real thing. Key comes from the environment, never from this file.
+base_url    = "https://api-3cf4b59f.bharatgen.com/v1"
+model       = "param2-embedding"
+api_key_env = "PARAM_API_KEY"
+style       = "none"      # measured: instruction moves the vector only cos ~0.83
+dimensions  = 512         # measured: flat 512-2048, cliff at 128 (dimcurve.py)
+dim         = 512
+hubness     = "none"      # centering measured to cost accuracy; keep off by default
+batch       = 64
+timeout     = 120
+concurrency = 8

@@ -1,0 +1,212 @@
+# param2-decide
+
+**A typed decision model built entirely on Param 2 Embedding — no LLM, no
+training, no weights.**
+
+Live demo: **https://param2-decide.mdproject.workers.dev**
+
+```bash
+curl -s https://param2-decide.mdproject.workers.dev/api/decide \
+  -H 'Content-Type: application/json' \
+  -d '{"state":"I was charged twice and I want my money back."}'
+# -> {"intent":{"choice":"refund","confidence":0.46,...}, "urgency":{"score":1.58}, "angry":{"noul":0.28}}
+```
+
+You send a `state` (any text) and typed questions, and get calibrated
+probabilities for every option — plus, when an answer is factual, the exact
+span it was verified against.
+
+---
+
+## The one rule, and how this satisfies it
+
+> *"Param 2 Embedding is the only AI model your product may use. No LLMs, other
+> embedding models or re-rankers may run inside it."*
+
+**The product makes exactly one model call: `POST /v1/embeddings` on Param 2
+Embedding.** Everything else is linear algebra, sorting and counting — no
+trained network, no gradient descent, no second model. Every call is listed in
+`RULES.md`.
+
+---
+
+## What it does
+
+| primitive | question | answer |
+|---|---|---|
+| `choice` | which of these options fits? | probability per option, pick, confidence |
+| `noul` | is this statement true? | p(yes), confidence |
+| `score` | rate this on an ordered rubric | expected level + distribution (monotone) |
+
+Every answer optionally carries `evidence`: the verbatim span it was checked
+against (`confirmed` / `unconfirmed` / `absent`), with Indic digits folded
+(`४७,५००` = `47500`).
+
+### Why it matters for India
+
+- **11 Indian languages measured** — hi, bn, kn, ml, ta, te, ur (MASSIVE), mr, gu
+  (inltkh news), pa, ori (IndicNLPNews), as (Assamese sentiment). No hosted
+  decision model publishes an Indic evaluation.
+- **Cross-lingual by construction** — a Hindi, Bengali, Tamil or Hinglish
+  message against English criteria routes correctly (10/10 in `usecases.py`):
+  the embedding space is shared, so options are written once in English.
+- **On-prem possible** — Param 2 is open-weight; the engine is pure numpy.
+- **Auditable** — every decision shows the sentence it came from.
+
+---
+
+## How it works
+
+```
+state text ──► embed once (Param 2 API, 1 call)
+                    │
+      question + criteria ──► option vectors
+        zero-shot: 7-phrase template ensemble, averaged
+        with examples: exemplar vectors per option
+                    │
+      readout chosen by 3-fold cross-validation on the bank:
+        centroid  |  max-exemplar  |  shrinkage-LDA + kNN  |  hybrid lexical
+                    │
+      ┌── long state (>120 sentence units): BM25 prefilter → top 64, MaxSim
+      │
+      ▼
+   calibration: per-(question × language) temperature, conformal τ,
+                isotonic readout for `score`
+                    │
+   verify: factual claims checked against the verbatim span
+                    │
+   choice / noul / score  ──►  JSON, with confidence, τ, evidence
+```
+
+| stage | idea | source |
+|---|---|---|
+| chunk-level MaxSim over sentences | late interaction | 2004.12832 ColBERT |
+| BM25 prefilter for >120-unit documents | sparse→dense | Robertson & Zaragoza |
+| template ensembling for zero-shot labels | prompt ensembling | 2305.02239 |
+| conformal τ per (question × language) | risk-coverage | 1705.08500 |
+| isotonic readout for ordered levels | monotone calibration | PAH |
+| CV-selected readout (centroid / max / LDA+kNN) | shrinkage LDA | 1311.0851 |
+| binary bias (threshold moving) | imbalanced decision | 2409.19751 |
+| feedback refit of τ from corrections | self-evolving harness | 2610.18813 |
+| segment-minimising prefilter / semantic cache | caching | 2607.00394 |
+
+Every module docstring cites the paper it implements; the full ledger with
+numbers is in `DI_ALL.md`, `RESULTS.md`, `COST.md`, `RULES.md`.
+
+---
+
+## Results (held-out, live Param 2 API, no training)
+
+| benchmark | metric | ours | reference |
+|---|---|---|---|
+| **BANKING77** (77 options, 128 examples/class) | chance-corrected skill | **93.3** | Decoice 93.9 · Jev 1.14 79.7 |
+| **CLINC150** (150 options) | skill | **94.6** | Decoice 97.0 · Jev 89.9 |
+| **MASSIVE** en / hi / bn (60 options) | accuracy | **0.820 / 0.752 / 0.725** | Prism 0.93 (en) |
+| **SST-2** (`noul`) | acc / ECE | **0.81** / 0.05 | — |
+| **SST-5** (`score`, 5 levels) | MAE / ±1 | **0.654** / **0.847** | — |
+| **SMS spam** (bank + CV bias) | F1 | **0.863** | TF-IDF+LR 0.796 |
+| **HoVer** (claim verification) | skill | **58.0** | Jev 1.14 53.8 · Decoice 79.5 |
+| **Amazon ESCI** | skill | 32.7 | Decoice 53.7 |
+| **FinEntity** | skill | 27.8 | Decoice 90.4 |
+| **ContractNLI** | skill | 12.3 | Decoice 79.2 |
+| **20k-token document** | acc + span | **0.875**, clause quoted verbatim | — |
+| **10 real jobs** (routing, triage, moderation, injection, eligibility, scoring, multilingual, escalation, language-id) | pass | **10/10** | — |
+| **guardrail zero-shot** | jailbreak acc / F1 | 0.79 / 0.81 | — |
+
+Latency & cost:
+
+| | |
+|---|---|
+| decision, warm connection | **215 ms** (Decoice server: 141 ms) |
+| repeat state — semantic cache | **0.02 ms** |
+| 700-sentence document (BM25 prefilter) | **0.2 s** (was 8.6 s) |
+| tokens per decision | 13.5 (options cached at startup) |
+| cost per 1k decisions | **1.35 units** (cost = tokens × 0.0001) |
+| 128-example bank fit (one-off, 3-fold CV) | ~100 ms |
+
+### What it cannot do (measured, not hidden)
+
+- **Knowledge & reasoning tasks are at chance**: WinoGrande 14.0, ANLI 8.5,
+  MMLU 9.3, HellaSwag −1.3, ARC-Challenge 6.8 skill. A frozen encoder cannot do
+  coreference, entailment or world knowledge — 7 rounds of attempts recorded
+  in `DI_ALL.md`.
+- **Zero-shot classification: 73.4 skill** vs Decoice 93.9 (templates + adapt);
+  the remaining 20 points are trained weights.
+- **Language identification is impossible by construction** (Param2 maps all
+  languages into one space).
+- Full Decision Index: 12 of 44 tasks measured (the rest need a 17 GB kit
+  rebuild or gated datasets).
+
+---
+
+## Run it
+
+```bash
+pip install numpy scipy scikit-learn fastapi uvicorn httpx pydantic
+export PARAM_API_KEY=...
+
+# 1 · plain-language CLI
+python3 decide.py "I was charged twice and I am furious." \
+  --pick  "team: billing=payments, refund=money back, shipping=deliveries" \
+  --yesno "angry: the customer is angry or upset" \
+  --rate  "urgency: routine,normal,high,critical"
+
+# 2 · teach it your own examples (128/class → 93.3 skill on BANKING77)
+python3 teach.py --examples examples.jsonl --out runs/teach/intent.json
+python3 decide.py "..." --examples runs/teach/intent.json
+
+# 3 · HTTP server (Decoice-compatible wire format) + demo page at /
+python3 -m serve --mode geometry --embedder http --config configs/bharatgen.toml
+
+# 4 · tests (34 checks, no network)
+python3 tests/smoke.py
+```
+
+### HTTP API
+
+| | |
+|---|---|
+| `POST /v1/decisions` | `{state, questions}` → answers with probabilities, confidence, τ, evidence |
+| `POST /v1/adapt` | `{states:[...]}` — transductive refinement on a batch of unlabelled states |
+| `POST /v1/feedback` | `{qid, state, correct, lang}` — records a correction; refits τ at ≥20 |
+| `GET /v1/usage`, `/v1/models`, `/health/live`, `/health/ready`, `/` | usage, model info, health, demo page |
+
+The wire format is Decoice 1.0.0's, so a caller can switch between this service
+and `api.decoice.com` without code changes. `criteria` may be a dict, a list,
+an object list, or a list of exemplars per option.
+
+---
+
+## Repository layout
+
+```
+engine.py      geometry decision engine (zero-training)
+embedder.py    HTTP embedder, SQLite + semantic cache, MRL, hubness
+geometry.py    operators: center, centroid, maxsim, project_out, axis, kNN …
+verify.py      propose-then-verify: span check, Indic digit folding
+bank.py        typed questions (choice / noul / score), bank JSON
+serve.py       FastAPI server, demo page, /v1/decisions /v1/adapt /v1/feedback
+decide.py      plain-language CLI
+teach.py       build an example bank from a JSONL
+search.py      Wikipedia search tool (optional evidence)
+feedback.py    correction log → conformal τ refit (persisted)
+calibrate_geometry.py  τ per (question × language) from a labelled split
+prefilter.py   BM25 prefilter benchmark
+cloudflare/worker/     the live demo Worker (HTML + /api/decide)
+tests/smoke.py 34 checks, no network, no key
+configs/       bharatgen.toml · qwen3.toml · param2.toml · stub.toml
+```
+
+Results documents: `DI_ALL.md` · `DI_RESULTS.md` · `ALLBENCH.md` · `LANG22.md` ·
+`RESULTS.md` · `COST.md` · `DECOICE.md` · `USECASES.md` · `GUARDRAILS.md` ·
+`RADICAL.md` · `SEARCH.md` · `CONSTRAINTS.md` · `RULES.md` · `TODO.md`.
+
+## Credits
+
+MASSIVE (Apache-2.0) · BANKING77 (CC-BY-4.0) · CLINC150 (CC-BY-3.0) · SST
+(CC-BY-4.0) · BoolQ (CC-BY-SA-3.0) · Wikipedia text (CC-BY-SA-4.0) · HoVer ·
+FinEntity · ContractNLI · ESCI · IndicGLUE · IndicNLPNewsClassification ·
+IndicSentiment · sms_spam (UCI) · ConceptNet (CC-BY).
+
+The live demo holds the API key as a Cloudflare Worker secret — it is never sent
+to the browser.

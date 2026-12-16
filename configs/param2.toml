@@ -1,0 +1,23 @@
+[embedder]
+# Param2-Embedding-1.4B, served locally. This is the target; Qwen3 stands in until
+# the image is running. Changing this block is the whole migration.
+#
+#   docker run --gpus all -p 8000:8000 --entrypoint param2-embedding-serve \
+#     bharatgenai/vllm-openai-param2-embedding:v0.35.0 \
+#     --model bharatgenai/Param2-Embedding-1.4B --max-model-len 2048 --trust-remote-code
+base_url    = "http://localhost:8000/v1"
+model       = "bharatgenai/Param2-Embedding-1.4B"
+api_key_env = "NONE"
+style       = "field"     # Param2 vLLM takes `instruction` as a top-level field
+dimensions  = 2048        # native; truncatable to 1024 / 512 / 256 (79.97 -> 79.12)
+dim         = 256
+hubness     = "center"
+batch       = 32
+timeout     = 120
+
+# Two things to know before the swap completes:
+#  1. Param2's max-model-len is 2048, so field.max_tokens must stay <= ~1400.
+#  2. Param2 is a bidirectional encoder, so branch B (a bidirectional span head
+#     over concatenated state+question+option) becomes possible after the swap
+#     and is not possible with Qwen3's decoder. Nothing in this repo needs to
+#     change for that - it would be a new module reading the same cached vectors.

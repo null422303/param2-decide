@@ -1,0 +1,12 @@
+[embedder]
+# Qwen3-Embedding-8B via HF Inference Providers (deepinfra / nebius / primeintellect).
+# Verified available today; instruct-aware + MRL, same interface as Param2.
+base_url    = "https://router.huggingface.co/v1"
+model       = "Qwen/Qwen3-Embedding-8B"
+api_key_env = "HF_TOKEN"
+style       = "prepend"   # Qwen3: the instruction goes into the query text
+dimensions  = 4096        # native width; we truncate ourselves
+dim         = 256         # Matryoshka target (2205.13147)
+hubness     = "center"    # 2311.18364; try "csls" in eval, "none" as a control
+batch       = 32
+timeout     = 60
