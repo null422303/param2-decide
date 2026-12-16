@@ -3,7 +3,9 @@
 **A typed decision model built entirely on Param 2 Embedding — no LLM, no
 training, no weights.**
 
-Live demo: **https://param2-decide.mdproject.workers.dev**
+Live demo: **https://param2-decide.mdproject.workers.dev** — a Y2K skeuomorphic
+control panel (window chrome, beveled panels, LCD readout) with 10 one-click
+examples in 5 languages.
 
 ```bash
 curl -s https://param2-decide.mdproject.workers.dev/api/decide \

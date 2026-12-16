@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>param2-decide.exe</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #008080;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 2px, transparent 2px 6px);
+    font-family: "Tahoma", "MS Sans Serif", "Segoe UI", Verdana, sans-serif;
+    font-size: 12px;
+    color: #000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 28px 12px 60px;
+    min-height: 100vh;
+  }
+
+  .win {
+    width: 860px;
+    max-width: 100%;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #dfdfdf #808080 #808080 #dfdfdf;
+    box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #404040, 6px 6px 0 rgba(0,0,0,.35);
+    padding: 3px;
+  }
+  .titlebar {
+    display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff; font-weight: bold; padding: 3px 4px 3px 6px;
+    user-select: none;
+  }
+  .titlebar .ico { width: 16px; height: 16px; background: linear-gradient(135deg,#ffd700,#ff8c00);
+    border: 1px solid #000; display:inline-flex; align-items:center; justify-content:center; font-size: 10px; }
+  .titlebar .name { flex: 1; letter-spacing: .2px; }
+  .tbtn {
+    width: 18px; height: 16px; font-size: 10px; line-height: 1;
+    background: #c0c0c0; color: #000;
+    border: 2px solid; border-color: #dfdfdf #808080 #808080 #dfdfdf;
+    cursor: pointer; padding: 0;
+  }
+  .tbtn:active { border-color: #808080 #dfdfdf #dfdfdf #808080; }
+
+  .menubar {
+    display: flex; gap: 14px; padding: 2px 6px; border-bottom: 1px solid #808080;
+    background: #c0c0c0; font-size: 11px;
+  }
+  .menubar span { cursor: default; padding: 0 3px; }
+  .menubar span:hover { background: #000080; color: #fff; }
+
+  .body { padding: 10px; }
+
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .col-main { flex: 1 1 380px; min-width: 300px; }
+  .col-side { flex: 0 0 250px; min-width: 220px; }
+
+  fieldset {
+    border: 1px solid #808080; box-shadow: 1px 1px 0 #fff;
+    margin: 0 0 10px; padding: 8px 10px 10px;
+  }
+  legend { font-weight: bold; padding: 0 4px; font-size: 11px; }
+
+  /* inset panels */
+  .groove { border: 2px solid; border-color: #808080 #fff #fff #808080; padding: 6px; background: #c0c0c0; }
+
+  textarea, input, select {
+    font-family: "Courier New", monospace; font-size: 13px;
+    border: 2px solid; border-color: #808080 #fff #fff #808080;
+    background: #fff; padding: 6px; width: 100%;
+  }
+  textarea:focus { outline: 1px dotted #000; }
+
+  /* classic raised button with a glossy Y2K highlight */
+  .btn {
+    font-family: Tahoma, sans-serif; font-size: 12px; font-weight: bold;
+    background: linear-gradient(#f6f6f6, #c0c0c0 48%, #a0a0a0 52%, #d8d8d8);
+    border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff;
+    padding: 5px 14px; cursor: pointer; color: #000;
+    box-shadow: inset 0 1px 0 #fff;
+  }
+  .btn:hover { background: linear-gradient(#ffffff, #d0d0d0 48%, #b0b0b0 52%, #ececec); }
+  .btn:active { border-color: #404040 #ffffff #ffffff #404040; transform: translateY(1px); }
+  .btn.primary { background: linear-gradient(#9fe89f, #3aa93a 48%, #2d852d 52%, #56c556); color: #fff; text-shadow: 1px 1px 0 #1d5a1d; }
+  .btn.primary:hover { background: linear-gradient(#b8f2b8, #48b848 48%, #369236 52%, #6cd56c); }
+  .btn:disabled { opacity:.5; cursor: wait; }
+
+  .examples { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    background: #dcdcdc; padding: 3px 8px; cursor: pointer; font-size: 11px;
+    font-family: Tahoma, sans-serif; white-space: nowrap;
+  }
+  .chip:hover { background: #eaeaea; }
+  .chip:active { border-color: #808080 #fff #fff #808080; }
+  .chip .flag { margin-right: 4px; }
+
+  /* LCD readout */
+  .lcd {
+    font-family: "Courier New", monospace; font-weight: bold; font-size: 13px;
+    color: #7dff7d; background: #0b2a0b; border: 2px solid;
+    border-color: #303030 #d0d0d0 #d0d0d0 #303030;
+    padding: 5px 8px; text-shadow: 0 0 6px #2cff2c; letter-spacing: .5px;
+    min-height: 26px; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .result { margin-bottom: 12px; }
+  .result h3 { margin: 0 0 4px; font-size: 12px; display: flex; justify-content: space-between; }
+  .result h3 .pick { color: #000080; }
+  .barline { display: flex; align-items: center; gap: 6px; margin: 2px 0; font-size: 11px; }
+  .barline .lbl { width: 92px; text-align: right; color: #202020; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barline .pct { width: 42px; text-align: right; font-family: "Courier New", monospace; font-weight: bold; }
+  .track {
+    flex: 1; height: 14px; border: 2px solid; border-color: #808080 #fff #fff #808080;
+    background: #fff; padding: 1px;
+  }
+  .fill {
+    height: 100%;
+    background: linear-gradient(#4b7bec, #003cbb);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+    transition: width .45s cubic-bezier(.2,.8,.2,1);
+    width: 0;
+  }
+  .barline.win .fill { background: linear-gradient(#7bd88f, #177a17); }
+  .barline.win .lbl { font-weight: bold; }
+
+  .gauge { display:flex; align-items:center; gap:8px; }
+  .gauge .track { flex:1; }
+  .gauge .fill.hot { background: linear-gradient(#ff7b7b, #b30000); }
+
+  .status {
+    display: flex; justify-content: space-between; gap: 12px;
+    border-top: 1px solid #808080; padding: 3px 6px; font-size: 11px;
+    background: #c0c0c0;
+  }
+  .status span { border: 1px solid; border-color: #808080 #fff #fff #808080; padding: 1px 6px; flex: 1; }
+
+  .tiny { font-size: 11px; color: #202020; }
+  .hint { font-size: 11px; color: #303030; }
+  a { color: #0000c0; }
+
+  @media (max-width: 700px) { .col-side { flex: 1 1 100%; } body { padding-top: 10px; } }
+</style>
+</head>
+<body>
+
+<div class="win">
+  <div class="titlebar">
+    <span class="ico">◆</span>
+    <span class="name">param2-decide.exe — typed decisions on Param 2 Embedding</span>
+    <button class="tbtn" title="minimize">_</button>
+    <button class="tbtn" title="maximize">□</button>
+    <button class="tbtn" title="close">✕</button>
+  </div>
+  <div class="menubar">
+    <span>File</span><span>Edit</span><span>View</span><span>Help</span>
+  </div>
+
+  <div class="body">
+    <div class="row">
+      <div class="col-main">
+        <fieldset>
+          <legend>1 · Your message</legend>
+          <textarea id="state" rows="4" placeholder="Type a customer message, a document, or anything…">I was charged twice for the same order and I want my money back. This is the third time I am writing and I am absolutely furious!</textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>2 · Try an example</legend>
+          <div class="examples" id="examples"></div>
+        </fieldset>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn primary" id="go" onclick="go()">▶ Decide</button>
+          <button class="btn" onclick="clearAll()">Clear</button>
+          <span class="hint" id="hint">one embedding call · no LLM</span>
+        </div>
+      </div>
+
+      <div class="col-side">
+        <fieldset>
+          <legend>Questions it answers</legend>
+          <div class="tiny">
+            <b>intent</b> — choice (billing / refund / shipping / technical)<br>
+            <b>urgency</b> — score 0→3<br>
+            <b>angry</b> — noul, p(yes)
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Status</legend>
+          <div class="lcd" id="lcd"><span>IDLE</span><span>— ms</span></div>
+          <div class="tiny" style="margin-top:6px" id="usage"></div>
+        </fieldset>
+        <fieldset>
+          <legend>How</legend>
+          <div class="tiny">
+            the message is embedded once by <b>Param 2 Embedding</b>. Option vectors
+            were built from 7 description templates. Cosine → softmax. Nothing is
+            trained; no second model runs.
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <fieldset id="reswrap" style="margin-top:4px">
+      <legend>3 · Decision</legend>
+      <div id="result" class="tiny">Press <b>Decide</b> — results appear here.</div>
+    </fieldset>
+  </div>
+
+  <div class="status">
+    <span id="s1">Param 2 Embedding · 1 call per decision</span>
+    <span id="s2">ready</span>
+    <span id="s3">0 ms</span>
+  </div>
+</div>
+
+<script>
+const EX = [
+  {f:"🇬🇧", t:"Billing · refund", s:"I was charged twice for the same order and I want my money back."},
+  {f:"🇬🇧", t:"Angry customer", s:"This is the third time I am writing and I am absolutely furious!"},
+  {f:"🇬🇧", t:"Technical", s:"The app keeps crashing whenever I try to log in after the update."},
+  {f:"🇬🇧", t:"Shipping", s:"My parcel has not arrived yet — where is my delivery?"},
+  {f:"🇬🇧", t:"Critical outage", s:"Our checkout is completely down and every payment is failing right now."},
+  {f:"🇮🇳", t:"हिन्दी", s:"मुझे दो बार पैसे कट गए, रिफंड चाहिए।"},
+  {f:"🇧🇩", t:"বাংলা", s:"আমার দুবার টাকা কাটা হয়েছে, রিফান্ড চাই।"},
+  {f:"🇮🇳", t:"தமிழ்", s:"என் பணம் இரண்டு முறை பிடிக்கப்பட்டது, திரும்ப வேண்டும்"},
+  {f:"🇮🇳", t:"Hinglish", s:"bhai mera paisa do baar kat gaya, refund chahiye"},
+  {f:"🇬🇧", t:"Calm · no rush", s:"No problem at all, take your time — I just wanted to ask about my invoice."},
+];
+
+const exEl = document.getElementById('examples');
+EX.forEach((e,i)=>{
+  const b=document.createElement('button');
+  b.className='chip'; b.innerHTML=`<span class="flag">${e.f}</span>${e.t}`;
+  b.onclick=()=>{document.getElementById('state').value=e.s; go();};
+  exEl.appendChild(b);
+});
+
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function render(j){
+  const r=document.getElementById('result');
+  if(!j.answers){ r.textContent=JSON.stringify(j,null,2); return; }
+  let h='';
+  const order=['intent','urgency','angry'];
+  const meta={intent:['intent','choice'],urgency:['urgency','score 0–3'],angry:['angry','noul · p(yes)']};
+  for(const q of order){
+    const a=j.answers[q]; if(!a) continue;
+    if(a.type==='choice'){
+      const pick=a.choice;
+      h+=`<div class="result"><h3><span>${meta[q][0]} <span class="tiny">· ${meta[q][1]}</span></span><span class="pick">→ ${esc(pick)} · ${Math.round(a.confidence*100)}% sure</span></h3>`;
+      const probs=Object.entries(a.probabilities).sort((x,y)=>y[1]-x[1]);
+      for(const [o,p] of probs){
+        h+=`<div class="barline ${o===pick?'win':''}"><div class="lbl">${esc(o)}</div>
+            <div class="track"><div class="fill" style="width:${(p*100).toFixed(1)}%"></div></div>
+            <div class="pct">${Math.round(p*100)}%</div></div>`;
+      }
+      h+='</div>';
+    } else if(a.type==='noul'){
+      const p=a.noul;
+      h+=`<div class="result"><h3><span>${meta[q][0]} <span class="tiny">· ${meta[q][1]}</span></span><span class="pick">→ ${p>=0.5?'yes':'no'} · p(yes)=${p.toFixed(2)}</span></h3>
+          <div class="gauge"><div class="track"><div class="fill ${p>=0.5?'hot':''}" style="width:${(p*100).toFixed(1)}%"></div></div><div class="pct">${Math.round(p*100)}%</div></div></div>`;
+    } else {
+      const lvl=a.score;
+      h+=`<div class="result"><h3><span>${meta[q][0]} <span class="tiny">· ${meta[q][1]}</span></span><span class="pick">→ level ${lvl.toFixed(2)} / 3</span></h3>`;
+      const probs=Object.entries(a.probabilities).sort((x,y)=>x[0].localeCompare(y[0]));
+      for(const [o,p] of probs){
+        h+=`<div class="barline"><div class="lbl">${esc(o)}</div>
+            <div class="track"><div class="fill" style="width:${(p*100).toFixed(1)}%"></div></div>
+            <div class="pct">${Math.round(p*100)}%</div></div>`;
+      }
+      h+='</div>';
+    }
+  }
+  r.innerHTML=h;
+}
+
+let busy=false;
+async function go(){
+  if(busy) return; busy=true;
+  const st=document.getElementById('state').value.trim();
+  if(!st){ document.getElementById('result').textContent='Type a message first.'; busy=false; return; }
+  const g=document.getElementById('go'); g.disabled=true; g.textContent='… deciding';
+  document.getElementById('lcd').innerHTML='<span>WORKING…</span><span>…</span>';
+  const t0=performance.now();
+  try{
+    const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st})});
+    const j=await res.json();
+    const ms=Math.round(performance.now()-t0);
+    document.getElementById('s3').textContent=ms+' ms';
+    if(!res.ok||j.error){ document.getElementById('result').innerHTML='<b style="color:#a00">'+esc(j.error||('HTTP '+res.status))+'</b>'; document.getElementById('lcd').innerHTML='<span>ERROR</span><span>'+ms+' ms</span>'; }
+    else{
+      render(j);
+      document.getElementById('lcd').innerHTML='<span>OK · '+ms+' ms</span><span>'+(j.usage?j.usage.prompt_tokens+' tok':'')+'</span>';
+      document.getElementById('usage').textContent='embedding tokens: '+(j.usage?j.usage.prompt_tokens:'?')+' · one model call (Param 2 Embedding)';
+      document.getElementById('s2').textContent='decided';
+    }
+  }catch(e){
+    document.getElementById('result').innerHTML='<b style="color:#a00">'+esc(e)+'</b>';
+    document.getElementById('lcd').innerHTML='<span>NET ERROR</span><span>—</span>';
+  }
+  g.disabled=false; g.textContent='▶ Decide'; busy=false;
+}
+
+function clearAll(){
+  document.getElementById('state').value='';
+  document.getElementById('result').textContent='Press Decide — results appear here.';
+  document.getElementById('lcd').innerHTML='<span>IDLE</span><span>— ms</span>';
+  document.getElementById('s3').textContent='0 ms'; document.getElementById('s2').textContent='ready';
+  document.getElementById('usage').textContent='';
+}
+</script>
+</body>
+</html>
