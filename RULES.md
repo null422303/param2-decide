@@ -68,3 +68,24 @@ vote) stays legal.
 3. Run the submission in `--mode geometry` only; do not pass `--escalate`.
 4. Say plainly that `prism.py` / `jev.py` / `distill.py` are measurement scripts,
    not part of the product.
+
+
+## From the Techfest portal page (rendered tabs: About · Structure · Timeline · Rules · FAQs · Doubts)
+
+Read 2026-12-16 via headless Chromium (the page is a JS app; raw curl only returns the shell).
+
+Additional rules not on the BharatGen page:
+
+- Register online at techfest.org; you receive a **Team ID**.
+- **1–2 participants** per entry; a participant may be in **only one entry**.
+- **Each entry may submit once**, before 6 pm on 17 December.
+- **API access is for registered participants only and must not be shared** — works from 6 pm 16 Dec to 6 pm 17 Dec (event-only key, emailed).
+- Organisers may verify participant details; judges' decision is final.
+- Techfest is not responsible for late/lost entries; the latest information is on techfest.org.
+- **All technical/competition questions must go through the Doubt section of the Techfest portal** — questions sent by e-mail are not answered.
+- At the briefing (16 Dec, 4 pm, CC105) the **full scoring** is shared.
+- Judging panel: **3 BharatGen judges** — usefulness · serves India · works end to end · quality of results · clarity of explanation.
+
+Timeline (IST): registration closes 16 Dec 5 pm · build 6 pm 16 Dec → 6 pm 17 Dec · submissions close 17 Dec 6 pm · winners 18 Dec 11 am.
+
+Model note from that page: Param 2 Embedding ranks **#1 on MTEB Indic among 234 models** and runs **1.7× faster** than the runner-up.
