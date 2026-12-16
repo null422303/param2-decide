@@ -178,7 +178,9 @@
         <div style="display:flex;gap:8px;align-items:center">
           <button class="btn primary" id="go" onclick="go()">▶ Decide</button>
           <button class="btn" onclick="clearAll()">Clear</button>
-          <span class="hint" id="hint">one embedding call · no LLM</span>
+          <button class="btn" onclick="surprise()">🎲 Surprise</button>
+          <button class="btn" onclick="copyJSON()">Copy JSON</button>
+          <span class="hint" id="hint">Ctrl+Enter decides · one embedding call · no LLM</span>
         </div>
       </div>
 
@@ -210,6 +212,11 @@
     <fieldset id="reswrap" style="margin-top:4px">
       <legend>3 · Decision</legend>
       <div id="result" class="tiny">Press <b>Decide</b> — results appear here.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>4 · History (this session)</legend>
+      <div id="history" class="tiny">no decisions yet.</div>
     </fieldset>
   </div>
 
@@ -296,7 +303,7 @@ async function go(){
     document.getElementById('s3').textContent=ms+' ms';
     if(!res.ok||j.error){ document.getElementById('result').innerHTML='<b style="color:#a00">'+esc(j.error||('HTTP '+res.status))+'</b>'; document.getElementById('lcd').innerHTML='<span>ERROR</span><span>'+ms+' ms</span>'; }
     else{
-      render(j);
+      last=j; render(j); pushHistory(st,j);
       document.getElementById('lcd').innerHTML='<span>OK · '+ms+' ms</span><span>'+(j.usage?j.usage.prompt_tokens+' tok':'')+'</span>';
       document.getElementById('usage').textContent='embedding tokens: '+(j.usage?j.usage.prompt_tokens:'?')+' · one model call (Param 2 Embedding)';
       document.getElementById('s2').textContent='decided';
@@ -307,6 +314,19 @@ async function go(){
   }
   g.disabled=false; g.textContent='▶ Decide'; busy=false;
 }
+
+let last=null, hist=[];
+function surprise(){ const e=EX[Math.floor(Math.random()*EX.length)]; document.getElementById('state').value=e.s; go(); }
+function copyJSON(){ if(!last){return;} navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(last,null,2)); document.getElementById('hint').textContent='JSON copied ✓'; setTimeout(()=>document.getElementById('hint').textContent='Ctrl+Enter decides · one embedding call · no LLM',1200); }
+function pushHistory(st,j){
+  const a=j.answers||{}; const bits=[];
+  if(a.intent) bits.push(a.intent.choice||'?');
+  if(a.angry) bits.push('angry '+(a.angry.noul>=0.5?'yes':'no'));
+  if(a.urgency) bits.push('u '+a.urgency.score.toFixed(1));
+  hist.unshift({t:st.slice(0,70), b:bits.join(' · ')}); hist=hist.slice(0,8);
+  document.getElementById('history').innerHTML=hist.map(h=>`<div style="border-bottom:1px dotted #888;padding:2px 0"><b>${esc(h.b)}</b> — ${esc(h.t)}</div>`).join('')||'no decisions yet.';
+}
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ go(); } });
 
 function clearAll(){
   document.getElementById('state').value='';
