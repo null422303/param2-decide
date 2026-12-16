@@ -214,6 +214,14 @@ a{color:var(--accent); text-decoration:none}
 .code .s{color:#ffd98a}
 .endpoint{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; color:#2f3d50}
 
+
+/* ── your own question ── */
+.neoinput{border:none; outline:none; border-radius:12px; padding:11px 14px; width:100%;
+  font:13px/1.4 "Inter",system-ui,sans-serif; color:var(--ink); background:#e3e8f0; box-shadow:var(--in)}
+.neoinput::placeholder{color:#9aa6b6}
+select.neoinput{cursor:pointer}
+.customrow{display:grid; grid-template-columns:170px 1fr; gap:12px; margin-bottom:10px}
+@media (max-width:700px){ .customrow{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -269,6 +277,27 @@ a{color:var(--accent); text-decoration:none}
   <section class="card">
     <span class="lbl">try an example <small>— click to run · 15 examples, 9 languages</small></span>
     <div class="chips" id="examples"></div>
+  </section>
+
+  <!-- YOUR OWN QUESTION -->
+  <section class="card" id="custom">
+    <span class="lbl">ask your own question <small>— your options are embedded on the fly</small></span>
+    <div class="customrow">
+      <select class="neoinput" id="ctype" onchange="syncCustom()">
+        <option value="choice">choice — pick one option</option>
+        <option value="noul">noul — yes / no</option>
+        <option value="score">score — ordered scale</option>
+      </select>
+      <input class="neoinput" id="cinstr" placeholder="instruction (optional) — e.g. Which team should handle this?">
+    </div>
+    <div class="customrow">
+      <label class="hint" id="coptslabel" style="align-self:center">options</label>
+      <input class="neoinput" id="copts" placeholder="billing=payments and invoices, refund=money back, shipping=deliveries">
+    </div>
+    <div class="row">
+      <button class="btn primary" onclick="goCustom()">Ask with these options</button>
+      <span class="hint" id="chint">choice: key=description · it embeds them now · any new options work</span>
+    </div>
   </section>
 
   <!-- HISTORY -->
@@ -430,7 +459,7 @@ curl -s https://param2-decide.mdproject.workers.dev/api/decide \
       <table class="tbl">
         <thead><tr><th>endpoint</th><th>method</th><th>body</th><th>returns</th></tr></thead>
         <tbody>
-          <tr><td class="endpoint">/api/decide <span class="mute">(worker)</span></td><td>POST</td><td class="endpoint">{"state":"…"}</td><td>intent · urgency · angry answers</td></tr>
+          <tr><td class="endpoint">/api/decide <span class="mute">(worker)</span></td><td>POST</td><td class="endpoint">{"state":"…","questions"?}</td><td>default: intent · urgency · angry — or your own questions &amp; options, embedded on the fly</td></tr>
           <tr><td class="endpoint">/v1/decisions</td><td>POST</td><td class="endpoint">{"state":"…","questions":{…}}</td><td>Decoice-format answers + probabilities, confidence, <b>evidence</b>, τ, support</td></tr>
           <tr><td class="endpoint">/v1/adapt</td><td>POST</td><td class="endpoint">{"states":[…]}</td><td>transductive refinement of option vectors</td></tr>
           <tr><td class="endpoint">/v1/feedback</td><td>POST</td><td class="endpoint">{"qid","state","correct","lang"}</td><td>records a correction · refits τ at ≥20</td></tr>
@@ -484,6 +513,8 @@ function bar(name,p,win){
 }
 function render(j){
   const r=el('result'), a=j.answers||{};
+  const isFixed = a.intent && a.urgency && a.angry && Object.keys(a).length===3;
+  if(!isFixed){ r.innerHTML = renderGeneric(a); return; }
   let h='<div class="cards" style="grid-template-columns:repeat(3,1fr)">';
   const it=a.intent||{};
   if(it.type==='choice'){
@@ -511,11 +542,37 @@ function render(j){
   h+='</div>';
   r.innerHTML=h;
 }
+function renderGeneric(a){
+  let h='<div class="cards">';
+  for(const [qid,q] of Object.entries(a)){
+    if(q.type==='choice'){
+      h+='<div class="card"><div class="ch"><span class="k">'+esc(qid)+'</span><span class="v">'+esc(q.choice)+'</span></div>';
+      Object.entries(q.probabilities).sort((x,y)=>y[1]-x[1]).forEach(([o,p])=>{h+=bar(o,p,o===q.choice);});
+      h+='</div>';
+    } else if(q.type==='noul'){
+      const p=q.noul, yes=p>=0.5;
+      h+='<div class="card"><div class="ch"><span class="k">'+esc(qid)+'</span><span class="v '+(yes?'no':'yes')+'">'+(yes?'YES':'NO')+'</span></div>';
+      h+='<div class="vote"><span class="big '+(yes?'yes':'no')+'">'+(yes?'YES':'NO')+'</span><span class="say">p(yes) = '+p.toFixed(2)+'</span></div>';
+      h+=bar('p(yes)',p,yes)+bar('p(no)',1-p,!yes)+'</div>';
+    } else if(q.type==='score'){
+      const n=Object.keys(q.probabilities).length, mx=Math.max(n-1,1), s=q.score;
+      h+='<div class="card"><div class="ch"><span class="k">'+esc(qid)+'</span><span class="v">level '+s.toFixed(2)+' / '+mx+'</span></div>';
+      h+='<div class="gauge"><div class="ndl" style="left:'+(s/mx*100).toFixed(1)+'%"></div></div>';
+      Object.entries(q.probabilities).sort((x,y)=>x[0].localeCompare(y[0])).forEach(([o,p])=>{h+=bar(o,p,false);});
+      h+='</div>';
+    }
+  }
+  return h+'</div>';
+}
+
 function lcdSummary(j){
   const a=j.answers||{}, L=[];
-  if(a.intent) L.push('intent   → '+(a.intent.choice||'?')+'   '+pct(a.intent.confidence)+'%');
-  if(a.urgency) L.push('urgency  → '+a.urgency.score.toFixed(2)+' / 3');
-  if(a.angry) L.push('angry    → '+(a.angry.noul>=0.5?'YES':'NO ')+'   p='+a.angry.noul.toFixed(2));
+  for(const [qid,q] of Object.entries(a)){
+    const nm=(qid+'         ').slice(0,9);
+    if(q.type==='choice') L.push(nm+'→ '+(q.choice||'?')+'   '+pct(q.confidence)+'%');
+    else if(q.type==='noul') L.push(nm+'→ '+(q.noul>=0.5?'YES':'NO ')+'   p='+q.noul.toFixed(2));
+    else L.push(nm+'→ '+q.score.toFixed(2));
+  }
   return L.join('\n');
 }
 
@@ -552,13 +609,63 @@ async function go(){
 }
 function pushHistory(st,j){
   const a=j.answers||{}; const b=[];
-  if(a.intent) b.push(a.intent.choice||'?');
-  if(a.angry) b.push('angry '+(a.angry.noul>=0.5?'yes':'no'));
-  if(a.urgency) b.push('u '+a.urgency.score.toFixed(1));
+  for(const [qid,q] of Object.entries(a)){
+    if(q.type==='choice') b.push(q.choice||'?');
+    else if(q.type==='noul') b.push(qid+' '+(q.noul>=0.5?'yes':'no'));
+    else b.push('u '+q.score.toFixed(1));
+  }
   hist.unshift({t:st.slice(0,80), b:b.join(' · '), raw:j}); hist=hist.slice(0,6);
   el('history').innerHTML=hist.map((x,i)=>'<div class="hitem" data-i="'+i+'"><b>'+esc(x.b)+'</b><span>'+esc(x.t)+'</span></div>').join('');
   [...el('history').querySelectorAll('.hitem')].forEach(x=>x.onclick=()=>render(hist[+x.dataset.i].raw));
 }
+function syncCustom(){
+  const t=el('ctype').value;
+  el('coptslabel').textContent = t==='noul' ? 'statement' : (t==='score' ? 'levels' : 'options');
+  el('copts').placeholder = t==='score' ? 'low, medium, high' : (t==='noul' ? '(use the instruction box for the statement)' : 'billing=payments and invoices, refund=money back, shipping=deliveries');
+  el('chint').textContent = t==='noul' ? 'noul: put the yes/no statement in the instruction box' : (t==='score' ? 'score: ordered levels, low → high' : 'choice: key=description · it embeds them now · any new options work');
+}
+async function goCustom(){
+  if(busy) return;
+  const st=el('state').value.trim();
+  if(!st){ el('result').innerHTML='<span class="hint">Type a message first.</span>'; return; }
+  const type=el('ctype').value, instr=el('cinstr').value.trim(), raw=el('copts').value.trim();
+  const q={type, instructions: instr};
+  if(type==='choice'){
+    const crit={};
+    raw.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{
+      const i=x.indexOf('=');
+      if(i>0) crit[x.slice(0,i).trim()]=x.slice(i+1).trim(); else crit[x]=x;
+    });
+    if(Object.keys(crit).length<2){ el('result').innerHTML='<span class="hint">Give at least two options, e.g. <b>billing=payments, refund=money back</b></span>'; return; }
+    q.criteria=crit;
+  } else if(type==='score'){
+    const lv=raw.split(',').map(x=>x.trim()).filter(Boolean);
+    if(lv.length<2){ el('result').innerHTML='<span class="hint">Give at least two levels, e.g. <b>low, medium, high</b></span>'; return; }
+    q.criteria=lv;
+  } else {
+    if(!instr){ el('result').innerHTML='<span class="hint">Put the yes/no statement in the instruction box.</span>'; return; }
+  }
+  busy=true;
+  el('led').className='dot busy'; el('lcdState').textContent='WORKING'; el('lcdMs').textContent='… ms';
+  el('lcdOut').textContent='embedding your options…';
+  const t0=performance.now();
+  try{
+    const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({state:st, questions:{q}})});
+    const j=await res.json(); const ms=Math.round(performance.now()-t0);
+    el('lcdMs').textContent=ms+' ms';
+    if(!res.ok||j.error){
+      el('result').innerHTML='<b style="color:#cf4a3d">'+esc(j.error||('HTTP '+res.status))+'</b>';
+      el('lcdState').textContent='ERROR';
+    } else {
+      last=j; render(j); pushHistory(st,j);
+      el('lcdState').textContent='OK'; el('lcdOut').textContent=lcdSummary(j);
+      el('usage').textContent='embedding tokens: '+(j.usage?j.usage.prompt_tokens:'?')+' · one model call';
+    }
+  }catch(e){ el('result').innerHTML='<b style="color:#cf4a3d">'+esc(e)+'</b>'; el('lcdState').textContent='NET ERROR'; }
+  el('led').className='dot'; busy=false;
+}
+
 function surprise(){ const e=EX[Math.floor(Math.random()*EX.length)]; el('state').value=e.s; el('cc').textContent=e.s.length+' chars'; go(); }
 function copyJSON(){ if(!last) return; try{navigator.clipboard.writeText(JSON.stringify(last,null,2));}catch(e){} const u=el('usage'),o=u.textContent; u.textContent='JSON copied ✓'; setTimeout(()=>u.textContent=o,1200); }
 function clearAll(){
