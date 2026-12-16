@@ -137,6 +137,7 @@ INDEX = """<!doctype html>
       <a class="doclink" href="evaluation.html"><b>Evaluation</b><span>how well it works · honest limits</span></a>
       <a class="doclink" href="rules.html"><b>Rules audit</b><span>compliance with the Embeddathon rules</span></a>
       <a class="doclink" href="submission.html"><b>Submission</b><span>the one-page submission text</span></a>
+      <a class="doclink" href="https://github.com/null422303/param2-decide"><b>GitHub ↗</b><span>full source repository · 95 files</span></a>
     </div>
     <p class="hint" style="margin:14px 0 0">Raw files for download:
       <a href="README.md">README.md</a> · <a href="EVALUATION.md">EVALUATION.md</a> ·

@@ -2,7 +2,8 @@
 
 **One link (submit this):** https://param2-decide.pages.dev — landing page with README, evaluation, rules audit and source zip.
 **Live demo:** https://param2-decide.mdproject.workers.dev
-**Source:** https://param2-decide.pages.dev/source.zip
+**Code:** https://github.com/null422303/param2-decide
+**Source zip:** https://param2-decide.pages.dev/source.zip
 
 ## What it is
 

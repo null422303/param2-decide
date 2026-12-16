@@ -3,6 +3,8 @@
 **A typed decision model built entirely on Param 2 Embedding — no LLM, no
 training, no weights.**
 
+**Source:** https://github.com/null422303/param2-decide · **Landing:** https://param2-decide.pages.dev
+
 Live demo: **https://param2-decide.mdproject.workers.dev** — a neumorphic soft-UI page
 (extruded surfaces, inset inputs, a dark readout screen) with the working demo,
 **15 one-click examples in 9 languages**, the full results table, the 11-language
