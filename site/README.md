@@ -103,6 +103,13 @@ state text ──► embed once (Param 2 API, 1 call)
    choice / noul / score  ──►  JSON, with confidence, τ, evidence
 ```
 
+**Context window.** Param 2 Embedding takes **2,048 tokens per call** (the API truncates
+silently beyond that) and returns 2,048-d vectors, MRL-truncated to 512 per call at no
+cost. Longer states are chunked at sentence boundaries, BM25-prefiltered to the top 64
+units and scored with MaxSim late interaction — a 20k-token document scores 0.875 with
+the decisive clause quoted verbatim (40k tested). Option texts are embedded once at
+startup and cached.
+
 | stage | idea | source |
 |---|---|---|
 | chunk-level MaxSim over sentences | late interaction | 2004.12832 ColBERT |

@@ -293,7 +293,7 @@ select.neoinput{cursor:pointer}
     <div class="card">
       <span class="lbl">state <small>— any text</small></span>
       <textarea id="state" spellcheck="false" placeholder="Type a state…"></textarea>
-      <div class="between"><span id="cc">0 chars</span><span>one embedding call · nothing trained</span></div>
+      <div class="between"><span id="cc">0 chars</span><span id="tokinfo">≈ 0 tokens · context window 2,048 tokens per call</span></div>
 
       <span class="lbl">questions <small>— your own JSON · choice / noul / score</small></span>
       <textarea id="qs" class="jsonedit" spellcheck="false" placeholder="Your questions as JSON…"></textarea>
@@ -374,6 +374,18 @@ select.neoinput{cursor:pointer}
       </tbody>
     </table></div>
     <div class="hint" style="margin-top:12px">12 of 44 Decision Index tasks scored · references are Jev 1.14 and Prism published numbers · <span style="color:var(--green);font-weight:700">green</span> = best score in the row</div>
+  </section>
+
+  <!-- CONTEXT WINDOW -->
+  <section class="card">
+    <span class="lbl">context window <small>— what fits in one call, and what happens beyond it</small></span>
+    <div class="stats">
+      <div class="stat"><b>2,048</b><span>tokens per Param 2 Embedding call (the model's limit)</span></div>
+      <div class="stat"><b>2,048</b><span>native dimensions · MRL-truncated to 512 per call</span></div>
+      <div class="stat g"><b>20k</b><span>token document tested · 0.875 accuracy, clause quoted verbatim</span></div>
+      <div class="stat g"><b>40k</b><span>tokens tested via sentence MaxSim + BM25 prefilter</span></div>
+    </div>
+    <div class="hint" style="margin-top:12px">Param 2 truncates silently at <b>2,048 tokens</b> per call. Longer states are split into sentences, BM25-prefiltered to the top 64 units, and scored by MaxSim (late interaction): the effective context is unbounded, 700 sentences in 0.2 s. Option texts are embedded once and cached, so a decision costs ~13.5 tokens.</div>
   </section>
 
   <!-- LANGUAGES -->
@@ -623,6 +635,8 @@ function parsedQuestions(){
 }
 function updateMeta(){
   el('cc').textContent=el('state').value.length+' chars';
+  const est=Math.ceil(el('state').value.length/4);
+  el('tokinfo').textContent='≈ '+est+' tokens · context window 2,048 / call'+((est>2048)?' · will be chunked (sentence MaxSim)':'');
   const {q,err}=parsedQuestions();
   el('qcount').textContent = q ? Object.keys(q).length+' question'+(Object.keys(q).length===1?'':'s') : err;
   const st=el('state').value.trim(), raw=el('qs').value.trim();
