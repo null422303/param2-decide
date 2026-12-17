@@ -50,7 +50,11 @@ Zero-shot classification is 73.4 vs Decoice 93.9. `DI_ALL.md` records the
 ```bash
 curl -s https://param2-decide.mdproject.workers.dev/api/decide \
   -H 'Content-Type: application/json' \
-  -d '{"state":"I was charged twice and I want my money back."}'
+  -d '{"state":"I was charged twice and I want my money back.",
+       "questions":{"team":{"type":"choice","instructions":"Which team should handle this?",
+                    "criteria":{"billing":"payments and invoices","refund":"money back","shipping":"deliveries"}}}}'
+# -> {"team":{"choice":"refund","confidence":0.73,...}}
 ```
 
-or open https://param2-decide.mdproject.workers.dev in a browser.
+or open https://param2-decide.mdproject.workers.dev in a browser — type your own
+state and your own questions (`choice` / `noul` / `score`); the placeholder shows the shape.

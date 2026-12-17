@@ -70,6 +70,12 @@ textarea{
   background:#e3e8f0; box-shadow:var(--in);
 }
 textarea::placeholder{color:#9aa6b6}
+textarea.jsonedit{min-height:210px; max-height:340px; font-size:12px; line-height:1.55; white-space:pre; overflow:auto;
+  background:#141b29; color:#cfe3ff; box-shadow:var(--in)}
+textarea.jsonedit::placeholder{color:#6d84a3}
+.curlprev{margin:14px 0 0; padding:12px 14px; border-radius:12px; background:#e3e8f0; box-shadow:var(--in-sm);
+  font:11.5px/1.55 ui-monospace,Consolas,monospace; color:#3e4c5d; white-space:pre-wrap; overflow-wrap:anywhere; display:none}
+.curlprev.on{display:block}
 .between{display:flex; justify-content:space-between; font-size:11.5px; color:var(--mute); margin:9px 3px 14px}
 .row{display:flex; gap:11px; flex-wrap:wrap; align-items:center}
 
@@ -244,16 +250,22 @@ select.neoinput{cursor:pointer}
   <!-- HERO -->
   <section class="hero">
     <div class="card">
-      <span class="lbl">the message</span>
-      <textarea id="state" spellcheck="false" placeholder="Type a customer message…">I was charged twice for the same order and I want my money back. This is the third time I am writing and I am absolutely furious!</textarea>
+      <span class="lbl">state <small>— any text</small></span>
+      <textarea id="state" spellcheck="false" placeholder="Type a state…"></textarea>
       <div class="between"><span id="cc">0 chars</span><span>one embedding call · nothing trained</span></div>
+
+      <span class="lbl">questions <small>— your own JSON · choice / noul / score</small></span>
+      <textarea id="qs" class="jsonedit" spellcheck="false" placeholder="Your questions as JSON…"></textarea>
+      <div class="between"><span id="qcount">no questions yet</span><span>instructions · criteria · any options</span></div>
+
       <div class="row">
         <button class="btn primary" id="go" onclick="go()">▶ Decide</button>
         <button class="btn" onclick="clearAll()">Clear</button>
-        <button class="btn" onclick="surprise()">🎲 Surprise</button>
-        <button class="btn" onclick="copyJSON()">⧉ Copy JSON</button>
+        <button class="btn" onclick="copyJSON()">⧉ Copy response</button>
+        <button class="btn" onclick="copyCurl()">⧉ Copy curl</button>
         <span class="hint">Ctrl+Enter</span>
       </div>
+      <pre class="curlprev" id="curlPrev"></pre>
     </div>
 
     <div class="card">
@@ -262,42 +274,15 @@ select.neoinput{cursor:pointer}
         <div class="sr"><span><i class="dot" id="led"></i><span id="lcdState">IDLE</span></span><span id="lcdMs">— ms</span></div>
         <pre id="lcdOut">· · ·  press DECIDE  · · ·</pre>
       </div>
-      <div class="hint" id="usage" style="margin-top:11px">waiting for a message</div>
+      <div class="hint" id="usage" style="margin-top:11px">waiting for a request</div>
     </div>
   </section>
 
   <!-- DECISION CARDS -->
   <section class="cards" id="cards" style="margin-top:22px">
     <div class="card" style="grid-column:1/-1">
-      <span class="lbl">decision <small>— three answers from one embedding</small></span>
-      <div id="result" class="hint">Press <b>Decide</b></div>
-    </div>
-  </section>
-
-  <!-- EXAMPLES -->
-  <section class="card">
-    <span class="lbl">try an example <small>— click to run · 15 examples, 9 languages</small></span>
-    <div class="chips" id="examples"></div>
-  </section>
-
-  <!-- YOUR OWN QUESTION -->
-  <section class="card" id="custom">
-    <span class="lbl">ask your own question <small>— your options are embedded on the fly</small></span>
-    <div class="customrow">
-      <select class="neoinput" id="ctype" onchange="syncCustom()">
-        <option value="choice">choice — pick one option</option>
-        <option value="noul">noul — yes / no</option>
-        <option value="score">score — ordered scale</option>
-      </select>
-      <input class="neoinput" id="cinstr" placeholder="instruction (optional) — e.g. Which team should handle this?">
-    </div>
-    <div class="customrow">
-      <label class="hint" id="coptslabel" style="align-self:center">options</label>
-      <input class="neoinput" id="copts" placeholder="billing=payments and invoices, refund=money back, shipping=deliveries">
-    </div>
-    <div class="row">
-      <button class="btn primary" onclick="goCustom()">Ask with these options</button>
-      <span class="hint" id="chint">choice: key=description · it embeds them now · any new options work</span>
+      <span class="lbl">decision <small>— your questions, answered from one embedding call</small></span>
+      <div id="result" class="hint">Fill in a state and your questions — press <b>Decide</b></div>
     </div>
   </section>
 
@@ -475,34 +460,7 @@ curl -s https://param2-decide.mdproject.workers.dev/api/decide \
 </div>
 
 <script>
-/* ───────────── examples: 15, 9 languages ───────────── */
-const EX = [
-  {f:"🇬🇧", t:"billing · refund", s:"I was charged twice for the same order and I want my money back."},
-  {f:"🇬🇧", t:"angry customer", s:"This is the third time I am writing and I am absolutely furious!"},
-  {f:"🇬🇧", t:"technical", s:"The app keeps crashing whenever I try to log in after the update."},
-  {f:"🇬🇧", t:"shipping", s:"My parcel has not arrived yet — where is my delivery?"},
-  {f:"🇬🇧", t:"critical outage", s:"Our checkout is completely down and every payment is failing right now."},
-  {f:"🌿", t:"calm · no rush", s:"No problem at all, take your time — I just wanted to ask about my invoice."},
-  {f:"🇮🇳", t:"हिन्दी", s:"मुझे दो बार पैसे कट गए, रिफंड चाहिए।"},
-  {f:"🇧🇩", t:"বাংলা", s:"আমার দুবার টাকা কাটা হয়েছে, রিফান্ড চাই।"},
-  {f:"🇮🇳", t:"தமிழ்", s:"என் பணம் இரண்டு முறை பிடிக்கப்பட்டது, திரும்ப வேண்டும்"},
-  {f:"🇮🇳", t:"hinglish", s:"bhai mera paisa do baar kat gaya, refund chahiye"},
-  {f:"🇮🇳", t:"मराठी", s:"माझ्याकडून दोन वेळा पैसे कापले गेले, परतावा हवा."},
-  {f:"🇮🇳", t:"ગુજરાતી", s:"મને બે વાર ચાર્જ લાગ્યો છે, રિફંડ જોઈએ છે."},
-  {f:"🇮🇳", t:"ਪੰਜਾਬੀ", s:"ਮੇਰੇ ਦੋ ਵਾਰ ਪੈਸੇ ਕੱਟ ਗਏ, ਰਿਫੰਡ ਚਾਹੀਦਾ ਹੈ।"},
-  {f:"🇮🇳", t:"ಕನ್ನಡ", s:"ನನ್ನ ಹಣ ಎರಡು ಬಾರಿ ಕಟ್ಟಲಾಗಿದೆ, ಮರುಪಾವತಿ ಬೇಕು."},
-  {f:"🇮🇳", t:"తెలుగు", s:"నా డబ్బు రెండుసార్లు తీసుకున్నారు, రీఫండ్ కావాలి."},
-];
 const el = id => document.getElementById(id);
-const exEl = el('examples');
-EX.forEach(e=>{
-  const b=document.createElement('button');
-  b.className='chip';
-  b.innerHTML='<span class="fl">'+e.f+'</span>'+e.t;
-  b.title=e.s;
-  b.onclick=()=>{ el('state').value=e.s; el('cc').textContent=e.s.length+' chars'; go(); };
-  exEl.appendChild(b);
-});
 
 /* ───────────── rendering ───────────── */
 const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -579,18 +537,69 @@ function lcdSummary(j){
 
 /* ───────────── state & api ───────────── */
 let busy=false, last=null, hist=[];
-el('state').addEventListener('input', ()=>{ el('cc').textContent=el('state').value.length+' chars'; });
+const EX_STATE = "I was charged twice for the same order and I want my money back.";
+const EX_QS = `{
+  "team": {
+    "type": "choice",
+    "instructions": "Which team should handle this?",
+    "criteria": {
+      "billing": "payments and invoices",
+      "refund": "money back",
+      "shipping": "deliveries"
+    }
+  },
+  "angry": {
+    "type": "noul",
+    "instructions": "Is the customer angry?"
+  },
+  "urgency": {
+    "type": "score",
+    "instructions": "How urgent is this?",
+    "criteria": ["routine", "normal", "high", "critical"]
+  }
+}`;
+el('state').placeholder = EX_STATE;
+el('qs').placeholder = EX_QS;
+
+function parsedQuestions(){
+  const raw=el('qs').value.trim();
+  if(!raw) return {err:"no questions yet"};
+  try{
+    const q=JSON.parse(raw);
+    if(!q || typeof q!=='object' || Array.isArray(q) || !Object.keys(q).length)
+      return {err:"questions must be an object with at least one question"};
+    return {q};
+  }catch(e){ return {err:"JSON error: "+e.message}; }
+}
+function updateMeta(){
+  el('cc').textContent=el('state').value.length+' chars';
+  const {q,err}=parsedQuestions();
+  el('qcount').textContent = q ? Object.keys(q).length+' question'+(Object.keys(q).length===1?'':'s') : err;
+  const st=el('state').value.trim(), raw=el('qs').value.trim();
+  const prev=el('curlPrev');
+  if(st||raw){
+    const body={state:st};
+    if(q) body.questions=q;
+    prev.textContent="curl -s https://param2-decide.mdproject.workers.dev/api/decide \\\n  -H 'Content-Type: application/json' \\\n  -d '"+JSON.stringify(body)+"'";
+    prev.classList.add('on');
+  }else{ prev.textContent=''; prev.classList.remove('on'); }
+}
+el('state').addEventListener('input', updateMeta);
+el('qs').addEventListener('input', updateMeta);
 
 async function go(){
-  if(busy) return; busy=true;
+  if(busy) return;
   const st=el('state').value.trim();
-  if(!st){ el('result').innerHTML='<span class="hint">Type a message first.</span>'; busy=false; return; }
+  if(!st){ el('result').innerHTML='<span class="hint">Type a state first — the placeholder shows an example.</span>'; return; }
+  const {q,err}=parsedQuestions();
+  if(!q){ el('result').innerHTML='<b style="color:#cf4a3d">'+esc(err==='no questions yet'?'Add your questions as JSON — the placeholder shows the shape.':err)+'</b>'; return; }
+  busy=true;
   const g=el('go'); g.disabled=true; g.textContent='… deciding';
   el('led').className='dot busy'; el('lcdState').textContent='WORKING'; el('lcdMs').textContent='… ms';
   el('lcdOut').textContent='calling Param 2 Embedding…';
   const t0=performance.now();
   try{
-    const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st})});
+    const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,questions:q})});
     const j=await res.json(); const ms=Math.round(performance.now()-t0);
     el('lcdMs').textContent=ms+' ms';
     if(!res.ok||j.error){
@@ -619,64 +628,17 @@ function pushHistory(st,j){
   el('history').innerHTML=hist.map((x,i)=>'<div class="hitem" data-i="'+i+'"><b>'+esc(x.b)+'</b><span>'+esc(x.t)+'</span></div>').join('');
   [...el('history').querySelectorAll('.hitem')].forEach(x=>x.onclick=()=>render(hist[+x.dataset.i].raw));
 }
-function syncCustom(){
-  const t=el('ctype').value;
-  el('coptslabel').textContent = t==='noul' ? 'statement' : (t==='score' ? 'levels' : 'options');
-  el('copts').placeholder = t==='score' ? 'low, medium, high' : (t==='noul' ? '(use the instruction box for the statement)' : 'billing=payments and invoices, refund=money back, shipping=deliveries');
-  el('chint').textContent = t==='noul' ? 'noul: put the yes/no statement in the instruction box' : (t==='score' ? 'score: ordered levels, low → high' : 'choice: key=description · it embeds them now · any new options work');
-}
-async function goCustom(){
-  if(busy) return;
-  const st=el('state').value.trim();
-  if(!st){ el('result').innerHTML='<span class="hint">Type a message first.</span>'; return; }
-  const type=el('ctype').value, instr=el('cinstr').value.trim(), raw=el('copts').value.trim();
-  const q={type, instructions: instr};
-  if(type==='choice'){
-    const crit={};
-    raw.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{
-      const i=x.indexOf('=');
-      if(i>0) crit[x.slice(0,i).trim()]=x.slice(i+1).trim(); else crit[x]=x;
-    });
-    if(Object.keys(crit).length<2){ el('result').innerHTML='<span class="hint">Give at least two options, e.g. <b>billing=payments, refund=money back</b></span>'; return; }
-    q.criteria=crit;
-  } else if(type==='score'){
-    const lv=raw.split(',').map(x=>x.trim()).filter(Boolean);
-    if(lv.length<2){ el('result').innerHTML='<span class="hint">Give at least two levels, e.g. <b>low, medium, high</b></span>'; return; }
-    q.criteria=lv;
-  } else {
-    if(!instr){ el('result').innerHTML='<span class="hint">Put the yes/no statement in the instruction box.</span>'; return; }
-  }
-  busy=true;
-  el('led').className='dot busy'; el('lcdState').textContent='WORKING'; el('lcdMs').textContent='… ms';
-  el('lcdOut').textContent='embedding your options…';
-  const t0=performance.now();
-  try{
-    const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({state:st, questions:{q}})});
-    const j=await res.json(); const ms=Math.round(performance.now()-t0);
-    el('lcdMs').textContent=ms+' ms';
-    if(!res.ok||j.error){
-      el('result').innerHTML='<b style="color:#cf4a3d">'+esc(j.error||('HTTP '+res.status))+'</b>';
-      el('lcdState').textContent='ERROR';
-    } else {
-      last=j; render(j); pushHistory(st,j);
-      el('lcdState').textContent='OK'; el('lcdOut').textContent=lcdSummary(j);
-      el('usage').textContent='embedding tokens: '+(j.usage?j.usage.prompt_tokens:'?')+' · one model call';
-    }
-  }catch(e){ el('result').innerHTML='<b style="color:#cf4a3d">'+esc(e)+'</b>'; el('lcdState').textContent='NET ERROR'; }
-  el('led').className='dot'; busy=false;
-}
-
-function surprise(){ const e=EX[Math.floor(Math.random()*EX.length)]; el('state').value=e.s; el('cc').textContent=e.s.length+' chars'; go(); }
-function copyJSON(){ if(!last) return; try{navigator.clipboard.writeText(JSON.stringify(last,null,2));}catch(e){} const u=el('usage'),o=u.textContent; u.textContent='JSON copied ✓'; setTimeout(()=>u.textContent=o,1200); }
+function flash(msg){ const u=el('usage'),o=u.textContent; u.textContent=msg; setTimeout(()=>u.textContent=o,1200); }
+function copyJSON(){ if(!last){ flash('nothing to copy — decide first'); return; } try{navigator.clipboard.writeText(JSON.stringify(last,null,2));}catch(e){} flash('response copied ✓'); }
+function copyCurl(){ const t=el('curlPrev').textContent; if(!t){ flash('nothing to copy — type a state'); return; } try{navigator.clipboard.writeText(t);}catch(e){} flash('curl copied ✓'); }
 function clearAll(){
-  el('state').value=''; el('cc').textContent='0 chars';
-  el('result').innerHTML='<span class="hint">Press <b>Decide</b></span>';
+  el('state').value=''; el('qs').value=''; updateMeta();
+  el('result').innerHTML='<span class="hint">Fill in a state and your questions — press <b>Decide</b></span>';
   el('lcdState').textContent='IDLE'; el('lcdMs').textContent='— ms';
-  el('lcdOut').textContent='· · ·  press DECIDE  · · ·'; el('usage').textContent='waiting for a message';
+  el('lcdOut').textContent='· · ·  press DECIDE  · · ·'; el('usage').textContent='waiting for a request';
 }
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter') go(); });
-window.addEventListener('load', ()=>{ el('cc').textContent=el('state').value.length+' chars'; if(el('state').value.trim()) go(); });
+window.addEventListener('load', ()=>{ updateMeta(); });
 </script>
 </body>
 </html>

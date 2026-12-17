@@ -6,15 +6,19 @@ training, no weights.**
 **Source:** https://github.com/null422303/param2-decide · **Landing:** https://param2-decide.pages.dev
 
 Live demo: **https://param2-decide.mdproject.workers.dev** — a neumorphic soft-UI page
-(extruded surfaces, inset inputs, a dark readout screen) with the working demo,
-**15 one-click examples in 9 languages**, the full results table, the 11-language
-table, the method list and honest limits on one page. The examples span English, हिन्दी, বাংলা, தமிழ், Hinglish, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, ಕನ್ನಡ and తెలుగు.
+(extruded surfaces, inset inputs, a dark readout screen) where you type your own state
+and your own questions — `choice`, `noul`, `score` — as JSON. Placeholder text shows the
+shape; the page prints the exact curl for what you typed. The results table, the
+11-language table, the method list and honest limits are on the same page.
 
 ```bash
 curl -s https://param2-decide.mdproject.workers.dev/api/decide \
   -H 'Content-Type: application/json' \
-  -d '{"state":"I was charged twice and I want my money back."}'
-# -> {"intent":{"choice":"refund","confidence":0.46,...}, "urgency":{"score":1.58}, "angry":{"noul":0.28}}
+  -d '{"state":"I was charged twice for the same order and I want my money back.",
+       "questions":{"team":{"type":"choice","instructions":"Which team should handle this?",
+                    "criteria":{"billing":"payments and invoices","refund":"money back","shipping":"deliveries"}},
+                    "angry":{"type":"noul","instructions":"Is the customer angry?"}}}'
+# -> {"team":{"choice":"refund","confidence":0.73,...}, "angry":{"noul":0.42,...}}
 ```
 
 You send a `state` (any text) and typed questions, and get calibrated
