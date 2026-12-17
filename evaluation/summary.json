@@ -1,0 +1,8 @@
+{
+ "n": 6,
+ "ours_correct": 6,
+ "ours_accuracy": 1.0,
+ "keyword_correct": 3,
+ "keyword_accuracy": 0.5,
+ "note": "6 hand-written routing queries, 4 languages, live Worker API; in-domain accuracy only \u2014 see results.md for benchmarks"
+}

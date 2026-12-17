@@ -1,0 +1,6 @@
+{"state": "I was charged twice for the same order and I want my money back.", "lang": "en", "expected": "refund", "got": "refund", "confidence": 0.698, "correct": true, "keyword_baseline": "refund"}
+{"state": "The app crashes every time I try to log in after the update.", "lang": "en", "expected": "technical", "got": "technical", "confidence": 0.917, "correct": true, "keyword_baseline": "technical"}
+{"state": "My parcel has not arrived yet — where is my delivery?", "lang": "en", "expected": "shipping", "got": "shipping", "confidence": 0.926, "correct": true, "keyword_baseline": "billing"}
+{"state": "There is an unknown charge on my invoice this month.", "lang": "en", "expected": "billing", "got": "billing", "confidence": 0.704, "correct": true, "keyword_baseline": "billing"}
+{"state": "मुझे दो बार पैसे कट गए, रिफंड चाहिए।", "lang": "hi", "expected": "refund", "got": "refund", "confidence": 0.89, "correct": true, "keyword_baseline": "billing"}
+{"state": "আমার পার্সেল এখনো আসেনি, ডেলিভারি কোথায়?", "lang": "bn", "expected": "shipping", "got": "shipping", "confidence": 0.934, "correct": true, "keyword_baseline": "billing"}

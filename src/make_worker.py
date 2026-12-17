@@ -1,7 +1,7 @@
-"""Build cloudflare/worker/worker.js from page.html (custom questions; no preset bank)."""
+"""Build src/cloudflare/worker/worker.js from page.html (custom questions; no preset bank)."""
 import json, pathlib
 
-html = pathlib.Path("cloudflare/worker/page.html").read_text()
+html = pathlib.Path("src/cloudflare/worker/page.html").read_text()
 
 JS = r'''
 const API = "https://api-3cf4b59f.bharatgen.com/v1/embeddings";
@@ -78,5 +78,5 @@ function json(o, code = 200) { return new Response(JSON.stringify(o), {status: c
 '''
 
 out = "const HTML = " + json.dumps(html) + ";\n" + JS
-pathlib.Path("cloudflare/worker/worker.js").write_text(out)
+pathlib.Path("src/cloudflare/worker/worker.js").write_text(out)
 print("worker.js bytes:", len(out))

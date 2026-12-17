@@ -162,20 +162,20 @@ pip install numpy scipy scikit-learn fastapi uvicorn httpx pydantic
 export PARAM_API_KEY=...
 
 # 1 · plain-language CLI
-python3 decide.py "I was charged twice and I am furious." \
+python3 src/decide.py "I was charged twice and I am furious." \
   --pick  "team: billing=payments, refund=money back, shipping=deliveries" \
   --yesno "angry: the customer is angry or upset" \
   --rate  "urgency: routine,normal,high,critical"
 
 # 2 · teach it your own examples (128/class → 93.3 skill on BANKING77)
-python3 teach.py --examples examples.jsonl --out runs/teach/intent.json
-python3 decide.py "..." --examples runs/teach/intent.json
+python3 src/teach.py --examples examples.jsonl --out runs/teach/intent.json
+python3 src/decide.py "..." --examples runs/teach/intent.json
 
 # 3 · HTTP server (Decoice-compatible wire format) + demo page at /
-python3 -m serve --mode geometry --embedder http --config configs/bharatgen.toml
+(cd src && python3 -m serve --mode geometry --embedder http --config ../configs/bharatgen.toml)
 
 # 4 · tests (34 checks, no network)
-python3 tests/smoke.py
+python3 src/tests/smoke.py
 ```
 
 ### HTTP API
@@ -196,7 +196,8 @@ an object list, or a list of exemplars per option.
 ## Repository layout
 
 ```
-engine.py      geometry decision engine (zero-training)
+src/           all code
+src/engine.py  geometry decision engine (zero-training)
 embedder.py    HTTP embedder, SQLite + semantic cache, MRL, hubness
 geometry.py    operators: center, centroid, maxsim, project_out, axis, kNN …
 verify.py      propose-then-verify: span check, Indic digit folding
@@ -208,9 +209,12 @@ search.py      Wikipedia search tool (optional evidence)
 feedback.py    correction log → conformal τ refit (persisted)
 calibrate_geometry.py  τ per (question × language) from a labelled split
 prefilter.py   BM25 prefilter benchmark
-cloudflare/worker/     the live demo Worker (HTML + /api/decide)
-tests/smoke.py 34 checks, no network, no key
+src/cloudflare/worker/   the live demo Worker (HTML + /api/decide)
+src/tests/smoke.py   34 checks, no network, no key
 configs/       bharatgen.toml · qwen3.toml · param2.toml · stub.toml
+evaluation/    test queries, outputs, results (queries.jsonl · summary.json · results.md)
+extra/         screenshots
+.env.example   variable names only (PARAM_API_KEY=)
 ```
 
 Results documents: `DI_ALL.md` · `DI_RESULTS.md` · `ALLBENCH.md` · `LANG22.md` ·
