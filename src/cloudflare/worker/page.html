@@ -230,6 +230,14 @@ select.neoinput{cursor:pointer}
 .customrow{display:grid; grid-template-columns:170px 1fr; gap:12px; margin-bottom:10px}
 @media (max-width:700px){ .customrow{grid-template-columns:1fr} }
 
+/* ── own api key ── */
+.keybox{margin:2px 0 14px; border-radius:14px; padding:10px 14px; background:#e3e8f0; box-shadow:var(--in-sm)}
+.keybox summary{cursor:pointer; font:600 12px "Inter"; color:#3e4c5d; outline:none}
+.keybox summary small{font-weight:500; color:var(--mute); margin-left:4px}
+.keybox[open] summary{margin-bottom:10px}
+.keyrow{display:flex; gap:10px; align-items:center}
+.keyrow label{white-space:nowrap; display:flex; gap:6px; align-items:center; cursor:pointer}
+
 /* ── hook ── */
 .hook-kicker{font:700 10.5px "Inter"; letter-spacing:1.1px; text-transform:uppercase; color:var(--accent); margin-bottom:10px}
 .hook-h{font-size:26px; line-height:1.25; margin:0 0 12px; letter-spacing:-.3px}
@@ -279,6 +287,15 @@ select.neoinput{cursor:pointer}
       <span class="lbl">questions <small>— your own JSON · choice / noul / score</small></span>
       <textarea id="qs" class="jsonedit" spellcheck="false" placeholder="Your questions as JSON…"></textarea>
       <div class="between"><span id="qcount">no questions yet</span><span>instructions · criteria · any options</span></div>
+
+      <details class="keybox" id="keybox">
+        <summary>use your own Param 2 API key <small>— optional · kept in this browser only</small></summary>
+        <div class="keyrow">
+          <input class="neoinput" id="apikey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-… (Param 2 Embedding API key)">
+          <label class="hint"><input type="checkbox" id="rememberkey"> remember</label>
+        </div>
+        <div class="hint" style="margin-top:8px">Sent only to this Worker to call the Param 2 Embedding API — never stored server-side. Leave empty to use the shared demo key.</div>
+      </details>
 
       <div class="row">
         <button class="btn primary" id="go" onclick="go()">▶ Decide</button>
@@ -475,7 +492,7 @@ curl -s https://param2-decide.mdproject.workers.dev/api/decide \
         </tbody>
       </table>
     </div>
-    <div class="hint" style="margin-top:12px">Every answer carries <b>probabilities</b> (sum to 1), <b>confidence</b>, <b>evidence</b> (verbatim span when the claim is factual), <b>τ</b> and <b>routing_enabled</b>. The local server's <code>/v1/decisions</code> is Decoice 1.0.0 wire-compatible, so a caller can switch between them without code changes.</div>
+    <div class="hint" style="margin-top:12px">Every answer carries <b>probabilities</b> (sum to 1), <b>confidence</b>, <b>evidence</b> (verbatim span when the claim is factual), <b>τ</b> and <b>routing_enabled</b>. The Worker <code>/api/decide</code> also accepts an optional <code>x-param-key</code> header to use your own Param 2 key. The local server's <code>/v1/decisions</code> is Decoice 1.0.0 wire-compatible, so a caller can switch between them without code changes.</div>
   </section>
 
   <div class="foot">param2-decide · <b>Param 2 Embedding</b> is the only model called · <a href="https://bharatgen.com/events/embeddathon/" target="_blank" rel="noopener">BharatGen Embeddathon 2026</a></div>
@@ -621,7 +638,9 @@ async function go(){
   el('lcdOut').textContent='calling Param 2 Embedding…';
   const t0=performance.now();
   try{
-    const res=await fetch('/api/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:st,questions:q})});
+    const hdrs={'Content-Type':'application/json'};
+    const ownKey=el('apikey').value.trim(); if(ownKey) hdrs['x-param-key']=ownKey;
+    const res=await fetch('/api/decide',{method:'POST',headers:hdrs,body:JSON.stringify({state:st,questions:q})});
     const j=await res.json(); const ms=Math.round(performance.now()-t0);
     el('lcdMs').textContent=ms+' ms';
     if(!res.ok||j.error){
@@ -660,7 +679,12 @@ function clearAll(){
   el('lcdOut').textContent='· · ·  press DECIDE  · · ·'; el('usage').textContent='waiting for a request';
 }
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter') go(); });
-window.addEventListener('load', ()=>{ el('state').value=EX_STATE; el('qs').value=EX_QS; updateMeta(); });
+el('apikey').addEventListener('input', ()=>{ if(el('rememberkey').checked){ try{localStorage.setItem('param2_key', el('apikey').value.trim());}catch(e){} } });
+el('rememberkey').addEventListener('change', ()=>{ try{ if(el('rememberkey').checked) localStorage.setItem('param2_key', el('apikey').value.trim()); else localStorage.removeItem('param2_key'); }catch(e){} });
+window.addEventListener('load', ()=>{
+  el('state').value=EX_STATE; el('qs').value=EX_QS; updateMeta();
+  try{ const k=localStorage.getItem('param2_key'); if(k){ el('apikey').value=k; el('rememberkey').checked=true; } }catch(e){}
+});
 </script>
 </body>
 </html>

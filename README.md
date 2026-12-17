@@ -8,8 +8,10 @@ training, no weights.**
 Live demo: **https://param2-decide.mdproject.workers.dev** — a neumorphic soft-UI page
 (extruded surfaces, inset inputs, a dark readout screen) where you type your own state
 and your own questions — `choice`, `noul`, `score` — as JSON. Placeholder text shows the
-shape; the page prints the exact curl for what you typed. The results table, the
-11-language table, the method list and honest limits are on the same page.
+shape; the page prints the exact curl for what you typed. You can also paste your
+own Param 2 API key in the page (optional, kept in your browser only — or send it
+as the `x-param-key` header). The results table, the 11-language table, the method
+list and honest limits are on the same page.
 
 ```bash
 curl -s https://param2-decide.mdproject.workers.dev/api/decide \

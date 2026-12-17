@@ -20,14 +20,17 @@ export default {
       if (!state.trim()) return json({error: "empty state"}, 400);
       if (!body.questions || typeof body.questions !== "object" || Array.isArray(body.questions) || !Object.keys(body.questions).length)
         return json({error: 'questions required: {"state":"…","questions":{"q":{"type":"choice","instructions":"…","criteria":{"a":"…","b":"…"}}}}'}, 400);
-      return decideCustom(state, body.questions, env);
+      const userKey = String(req.headers.get("x-param-key") || body.apiKey || "").trim().slice(0, 400);
+      const key = userKey || String(env.PARAM_API_KEY || "").trim();
+      if (!key) return json({error: "no API key — add your own Param 2 key in the page, or send header x-param-key"}, 400);
+      return decideCustom(state, body.questions, env, key);
     }
     return new Response("not found", {status: 404});
   }
 };
 
 /* caller-supplied questions: any options, any type (same semantics as the Python engine) */
-async function decideCustom(state, questions, env) {
+async function decideCustom(state, questions, env, key) {
   const items = [];
   for (const [qid, q] of Object.entries(questions)) {
     const type = q.type || "choice";
@@ -52,9 +55,9 @@ async function decideCustom(state, questions, env) {
   if (!items.length) return json({error: "no usable questions"}, 422);
   const texts = [state, ...items.flatMap(it => it.opts.map(o => o.text))];
   const r = await fetch(API, {method: "POST",
-    headers: {"Authorization": `Bearer ${env.PARAM_API_KEY}`, "Content-Type": "application/json"},
+    headers: {"Authorization": `Bearer ${key}`, "Content-Type": "application/json"},
     body: JSON.stringify({model: "param2-embedding", input: texts, dimensions: 512})});
-  if (!r.ok) return json({error: "embedding API " + r.status}, 502);
+  if (!r.ok) return json({error: "embedding API " + r.status + ((r.status === 401 || r.status === 403) ? " — check your Param 2 API key" : "")}, 502);
   const d = await r.json();
   const vecs = d.data.slice().sort((a, b) => a.index - b.index).map(x => norm(new Float32Array(x.embedding)));
   const v = vecs[0]; let k = 1; const answers = {};

@@ -82,8 +82,10 @@ training, no weights.</strong></p>
 <p>Live demo: <strong>https://param2-decide.mdproject.workers.dev</strong> — a neumorphic soft-UI page
 (extruded surfaces, inset inputs, a dark readout screen) where you type your own state
 and your own questions — <code>choice</code>, <code>noul</code>, <code>score</code> — as JSON. Placeholder text shows the
-shape; the page prints the exact curl for what you typed. The results table, the
-11-language table, the method list and honest limits are on the same page.</p>
+shape; the page prints the exact curl for what you typed. You can also paste your
+own Param 2 API key in the page (optional, kept in your browser only — or send it
+as the <code>x-param-key</code> header). The results table, the 11-language table, the method
+list and honest limits are on the same page.</p>
 <pre><code class="language-bash">curl -s https://param2-decide.mdproject.workers.dev/api/decide \
   -H 'Content-Type: application/json' \
   -d '{&quot;state&quot;:&quot;I was charged twice for the same order and I want my money back.&quot;,
@@ -391,20 +393,20 @@ rebuild or gated datasets).</li>
 export PARAM_API_KEY=...
 
 # 1 · plain-language CLI
-python3 decide.py &quot;I was charged twice and I am furious.&quot; \
+python3 src/decide.py &quot;I was charged twice and I am furious.&quot; \
   --pick  &quot;team: billing=payments, refund=money back, shipping=deliveries&quot; \
   --yesno &quot;angry: the customer is angry or upset&quot; \
   --rate  &quot;urgency: routine,normal,high,critical&quot;
 
 # 2 · teach it your own examples (128/class → 93.3 skill on BANKING77)
-python3 teach.py --examples examples.jsonl --out runs/teach/intent.json
-python3 decide.py &quot;...&quot; --examples runs/teach/intent.json
+python3 src/teach.py --examples examples.jsonl --out runs/teach/intent.json
+python3 src/decide.py &quot;...&quot; --examples runs/teach/intent.json
 
 # 3 · HTTP server (Decoice-compatible wire format) + demo page at /
-python3 -m serve --mode geometry --embedder http --config configs/bharatgen.toml
+(cd src &amp;&amp; python3 -m serve --mode geometry --embedder http --config ../configs/bharatgen.toml)
 
 # 4 · tests (34 checks, no network)
-python3 tests/smoke.py
+python3 src/tests/smoke.py
 </code></pre>
 <h3>HTTP API</h3>
 <div class="tw"><table>
@@ -438,7 +440,8 @@ and <code>api.decoice.com</code> without code changes. <code>criteria</code> may
 an object list, or a list of exemplars per option.</p>
 <hr />
 <h2>Repository layout</h2>
-<pre><code>engine.py      geometry decision engine (zero-training)
+<pre><code>src/           all code
+src/engine.py  geometry decision engine (zero-training)
 embedder.py    HTTP embedder, SQLite + semantic cache, MRL, hubness
 geometry.py    operators: center, centroid, maxsim, project_out, axis, kNN …
 verify.py      propose-then-verify: span check, Indic digit folding
@@ -450,9 +453,12 @@ search.py      Wikipedia search tool (optional evidence)
 feedback.py    correction log → conformal τ refit (persisted)
 calibrate_geometry.py  τ per (question × language) from a labelled split
 prefilter.py   BM25 prefilter benchmark
-cloudflare/worker/     the live demo Worker (HTML + /api/decide)
-tests/smoke.py 34 checks, no network, no key
+src/cloudflare/worker/   the live demo Worker (HTML + /api/decide)
+src/tests/smoke.py   34 checks, no network, no key
 configs/       bharatgen.toml · qwen3.toml · param2.toml · stub.toml
+evaluation/    test queries, outputs, results (queries.jsonl · summary.json · results.md)
+extra/         screenshots
+.env.example   variable names only (PARAM_API_KEY=)
 </code></pre>
 <p>Results documents: <code>DI_ALL.md</code> · <code>DI_RESULTS.md</code> · <code>ALLBENCH.md</code> · <code>LANG22.md</code> ·
 <code>RESULTS.md</code> · <code>COST.md</code> · <code>DECOICE.md</code> · <code>USECASES.md</code> · <code>GUARDRAILS.md</code> ·
