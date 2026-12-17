@@ -638,7 +638,7 @@ function clearAll(){
   el('lcdOut').textContent='· · ·  press DECIDE  · · ·'; el('usage').textContent='waiting for a request';
 }
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter') go(); });
-window.addEventListener('load', ()=>{ updateMeta(); });
+window.addEventListener('load', ()=>{ el('state').value=EX_STATE; el('qs').value=EX_QS; updateMeta(); });
 </script>
 </body>
 </html>
