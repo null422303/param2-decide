@@ -1,7 +1,8 @@
 """Build src/cloudflare/worker/worker.js from page.html (custom questions; no preset bank)."""
-import json, pathlib
+import json, pathlib, base64
 
 html = pathlib.Path("src/cloudflare/worker/page.html").read_text()
+og_b64 = base64.b64encode(pathlib.Path("src/cloudflare/worker/og.png").read_bytes()).decode()
 
 JS = r'''
 const API = "https://api-3cf4b59f.bharatgen.com/v1/embeddings";
@@ -14,6 +15,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/") return new Response(HTML, {headers: {"content-type": "text/html; charset=utf-8", "cache-control": "no-store"}});
+    if (url.pathname === "/og.png") return new Response(ogBytes(), {headers: {"content-type": "image/png", "cache-control": "public, max-age=86400"}});
     if (url.pathname === "/api/decide" && req.method === "POST") {
       let body; try { body = await req.json(); } catch (e) { return json({error: "bad json"}, 400); }
       const state = String(body.state || "").slice(0, 8000);
@@ -77,9 +79,10 @@ async function decideCustom(state, questions, env, key) {
   }
   return json({model: "param2-decide", answers, usage: d.usage});
 }
+function ogBytes(){const s=atob(OG_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 function json(o, code = 200) { return new Response(JSON.stringify(o), {status: code, headers: {"content-type": "application/json"}}); }
 '''
 
-out = "const HTML = " + json.dumps(html) + ";\n" + JS
+out = "const OG_B64 = " + json.dumps(og_b64) + ";\nconst HTML = " + json.dumps(html) + ";\n" + JS
 pathlib.Path("src/cloudflare/worker/worker.js").write_text(out)
 print("worker.js bytes:", len(out))

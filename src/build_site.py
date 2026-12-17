@@ -51,6 +51,16 @@ INDEX = """<!doctype html>
 <meta name="description" content="A typed decision model built only on Param 2 Embedding — choice, noul, score — no LLM, no training.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://param2-decide.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="param2-decide: One embedding call. No LLM. No training.">
+<meta property="og:description" content="A System 1 decision model on BharatGen's Param 2. choice, noul, score; 11 Indian languages.">
+<meta property="og:url" content="https://param2-decide.pages.dev/">
+<meta property="og:image" content="https://param2-decide.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://param2-decide.pages.dev/og.png">
+
 <style>__CSS__
 .hero h2{font-size:30px; line-height:1.25; margin:0 0 14px; letter-spacing:-.4px}
 .hero p.lead{font-size:15px; color:#4e5c6d; margin:0 0 20px; max-width:720px}
@@ -196,6 +206,16 @@ def render_doc(src, title, cur):
 <title>{title} — param2-decide</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="{canon}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="param2-decide: One embedding call. No LLM. No training.">
+<meta property="og:description" content="A System 1 decision model on BharatGen's Param 2. choice, noul, score; 11 Indian languages.">
+<meta property="og:url" content="https://param2-decide.pages.dev/">
+<meta property="og:image" content="https://param2-decide.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://param2-decide.pages.dev/og.png">
+
 <style>{DOC_CSS}</style></head>
 <body><div class="app">
 <header class="top"><div class="logo">◆</div>
