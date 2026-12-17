@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>param2-decide — typed decisions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23e3e8f0%27/%3E%3Cpath d=%27M32 13 51 32 32 51 13 32z%27 fill=%27%234a7df0%27/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#e3e8f0;
@@ -159,7 +160,7 @@ textarea::placeholder{color:#9aa6b6}
 .tbl tbody tr:hover td{background:rgba(255,255,255,.35)}
 .tbl th.num, .tbl td.num{text-align:right; font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
   font-weight:700; color:#2f3d50; white-space:nowrap}
-.tbl .win{color:var(--green)}
+.tbl td.win, .tbl span.win{color:var(--green); font-weight:700}
 .tbl .lose{color:var(--red)}
 .tbl .mute{color:var(--mute); font-weight:400}
 
@@ -322,22 +323,22 @@ select.neoinput{cursor:pointer}
     <div class="tblwrap"><table class="tbl">
       <thead><tr><th>benchmark</th><th>metric</th><th class="num">ours</th><th>reference</th></tr></thead>
       <tbody>
-        <tr><td>BANKING77 (77 options, 128 ex./class)</td><td>skill</td><td class="num win">93.3</td><td>Decoice 93.9 · Jev 79.7</td></tr>
-        <tr><td>CLINC150 (150 options)</td><td>skill</td><td class="num win">94.6</td><td>Decoice 97.0 · Jev 89.9</td></tr>
-        <tr><td>MASSIVE en / hi / bn (60 options)</td><td>accuracy</td><td class="num win">0.820 / 0.752 / 0.725</td><td>Prism 0.93 (en)</td></tr>
-        <tr><td>SST-5 (score, 5 levels)</td><td>MAE / ±1</td><td class="num win">0.654 / 0.847</td><td class="mute">—</td></tr>
+        <tr><td>BANKING77 (77 options, 128 ex./class)</td><td>skill</td><td class="num">93.3</td><td><span class="win">Decoice 93.9</span> · Jev 79.7</td></tr>
+        <tr><td>CLINC150 (150 options)</td><td>skill</td><td class="num">94.6</td><td><span class="win">Decoice 97.0</span> · Jev 89.9</td></tr>
+        <tr><td>MASSIVE en / hi / bn (60 options)</td><td>accuracy</td><td class="num">0.820 / 0.752 / 0.725</td><td><span class="win">Prism 0.93</span> (en)</td></tr>
+        <tr><td>SST-5 (score, 5 levels)</td><td>MAE / ±1</td><td class="num">0.654 / 0.847</td><td class="mute">—</td></tr>
         <tr><td>SST-2 (noul)</td><td>acc / ECE</td><td class="num">0.81 / 0.05</td><td class="mute">—</td></tr>
         <tr><td>SMS spam (bank + CV bias)</td><td>F1</td><td class="num win">0.863</td><td>TF-IDF+LR 0.796</td></tr>
-        <tr><td>HoVer claim verification</td><td>skill</td><td class="num win">58.0</td><td>Jev 53.8 · Decoice 79.5</td></tr>
-        <tr><td>Amazon ESCI</td><td>skill</td><td class="num">32.7</td><td>Decoice 53.7 · Jev 45.6</td></tr>
-        <tr><td>FinEntity</td><td>skill</td><td class="num lose">27.8</td><td>Decoice 90.4</td></tr>
-        <tr><td>ContractNLI</td><td>skill</td><td class="num lose">12.3</td><td>Decoice 79.2</td></tr>
+        <tr><td>HoVer claim verification</td><td>skill</td><td class="num">58.0</td><td>Jev 53.8 · <span class="win">Decoice 79.5</span></td></tr>
+        <tr><td>Amazon ESCI</td><td>skill</td><td class="num">32.7</td><td><span class="win">Decoice 53.7</span> · Jev 45.6</td></tr>
+        <tr><td>FinEntity</td><td>skill</td><td class="num">27.8</td><td><span class="win">Decoice 90.4</span></td></tr>
+        <tr><td>ContractNLI</td><td>skill</td><td class="num">12.3</td><td><span class="win">Decoice 79.2</span></td></tr>
         <tr><td>20k-token document</td><td>acc + span</td><td class="num win">0.875 — verbatim clause</td><td>whole-doc vector 0.50</td></tr>
         <tr><td>10 real jobs (routing→moderation→escalation)</td><td>pass</td><td class="num win">10/10</td><td class="mute">—</td></tr>
         <tr><td>jailbreak guardrail (zero-shot)</td><td>acc / F1</td><td class="num">0.79 / 0.81</td><td class="mute">—</td></tr>
       </tbody>
     </table></div>
-    <div class="hint" style="margin-top:12px">12 of 44 Decision Index tasks scored · references are Decoice 1.0.0 / Prism / Jev 1.14 published numbers</div>
+    <div class="hint" style="margin-top:12px">12 of 44 Decision Index tasks scored · references are Decoice 1.0.0 / Prism / Jev 1.14 published numbers · <span style="color:var(--green);font-weight:700">green</span> = best score in the row</div>
   </section>
 
   <!-- LANGUAGES -->
@@ -470,7 +471,7 @@ curl -s https://param2-decide.mdproject.workers.dev/api/decide \
     <div class="hint" style="margin-top:12px">Every answer carries <b>probabilities</b> (sum to 1), <b>confidence</b>, <b>evidence</b> (verbatim span when the claim is factual), <b>τ</b> and <b>routing_enabled</b>. The local server's <code>/v1/decisions</code> is Decoice 1.0.0 wire-compatible, so a caller can switch between them without code changes.</div>
   </section>
 
-  <div class="foot">param2-decide · <b>Param 2 Embedding</b> is the only model called · <a href="https://bharatgen.com/events/embeddathon/">BharatGen Embeddathon 2026</a></div>
+  <div class="foot">param2-decide · <b>Param 2 Embedding</b> is the only model called · <a href="https://bharatgen.com/events/embeddathon/" target="_blank" rel="noopener">BharatGen Embeddathon 2026</a></div>
 </div>
 
 <script>

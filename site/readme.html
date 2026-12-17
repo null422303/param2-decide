@@ -1,6 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>README — param2-decide</title><style>
+<title>README — param2-decide</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://param2-decide.pages.dev/readme">
+<style>
 :root{
   --bg:#e3e8f0; --ink:#28323f; --mute:#7c8a9c;
   --accent:#4a7df0; --green:#1f9e5b; --red:#cf4a3d;
@@ -71,7 +74,7 @@ body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-u
 <body><div class="app">
 <header class="top"><div class="logo">◆</div>
   <div class="brand"><h1>param2-decide</h1><p>typed decisions · Param 2 Embedding</p></div></header>
-<nav class="tabs"><a class="on" href="readme.html">README</a><a class="" href="evaluation.html">Evaluation</a><a class="" href="rules.html">Rules audit</a><a class="" href="submission.html">Submission</a><a href="index.html">← home</a><a href="https://param2-decide.mdproject.workers.dev/">live demo ↗</a></nav>
+<nav class="tabs"><a class="on" href="/readme">README</a><a class="" href="/evaluation">Evaluation</a><a class="" href="/rules">Rules audit</a><a class="" href="/submission">Submission</a><a href="/">← home</a><a href="https://param2-decide.mdproject.workers.dev/" target="_blank" rel="noopener">live demo ↗</a></nav>
 <article class="doc"><h1>param2-decide</h1>
 <p><strong>A typed decision model built entirely on Param 2 Embedding — no LLM, no
 training, no weights.</strong></p>
@@ -252,31 +255,31 @@ numbers is in <code>DI_ALL.md</code>, <code>RESULTS.md</code>, <code>COST.md</co
 <tr>
 <td><strong>BANKING77</strong> (77 options, 128 examples/class)</td>
 <td>chance-corrected skill</td>
-<td><strong>93.3</strong></td>
-<td>Decoice 93.9 · Jev 1.14 79.7</td>
+<td>93.3</td>
+<td><strong>Decoice 93.9</strong> · Jev 1.14 79.7</td>
 </tr>
 <tr>
 <td><strong>CLINC150</strong> (150 options)</td>
 <td>skill</td>
-<td><strong>94.6</strong></td>
-<td>Decoice 97.0 · Jev 89.9</td>
+<td>94.6</td>
+<td><strong>Decoice 97.0</strong> · Jev 89.9</td>
 </tr>
 <tr>
 <td><strong>MASSIVE</strong> en / hi / bn (60 options)</td>
 <td>accuracy</td>
-<td><strong>0.820 / 0.752 / 0.725</strong></td>
-<td>Prism 0.93 (en)</td>
+<td>0.820 / 0.752 / 0.725</td>
+<td><strong>Prism 0.93</strong> (en)</td>
 </tr>
 <tr>
 <td><strong>SST-2</strong> (<code>noul</code>)</td>
 <td>acc / ECE</td>
-<td><strong>0.81</strong> / 0.05</td>
+<td>0.81 / 0.05</td>
 <td>—</td>
 </tr>
 <tr>
 <td><strong>SST-5</strong> (<code>score</code>, 5 levels)</td>
 <td>MAE / ±1</td>
-<td><strong>0.654</strong> / <strong>0.847</strong></td>
+<td>0.654 / 0.847</td>
 <td>—</td>
 </tr>
 <tr>
@@ -288,32 +291,32 @@ numbers is in <code>DI_ALL.md</code>, <code>RESULTS.md</code>, <code>COST.md</co
 <tr>
 <td><strong>HoVer</strong> (claim verification)</td>
 <td>skill</td>
-<td><strong>58.0</strong></td>
-<td>Jev 1.14 53.8 · Decoice 79.5</td>
+<td>58.0</td>
+<td>Jev 1.14 53.8 · <strong>Decoice 79.5</strong></td>
 </tr>
 <tr>
 <td><strong>Amazon ESCI</strong></td>
 <td>skill</td>
 <td>32.7</td>
-<td>Decoice 53.7</td>
+<td><strong>Decoice 53.7</strong></td>
 </tr>
 <tr>
 <td><strong>FinEntity</strong></td>
 <td>skill</td>
 <td>27.8</td>
-<td>Decoice 90.4</td>
+<td><strong>Decoice 90.4</strong></td>
 </tr>
 <tr>
 <td><strong>ContractNLI</strong></td>
 <td>skill</td>
 <td>12.3</td>
-<td>Decoice 79.2</td>
+<td><strong>Decoice 79.2</strong></td>
 </tr>
 <tr>
 <td><strong>20k-token document</strong></td>
 <td>acc + span</td>
 <td><strong>0.875</strong>, clause quoted verbatim</td>
-<td>—</td>
+<td>whole-doc vector 0.50</td>
 </tr>
 <tr>
 <td><strong>10 real jobs</strong> (routing, triage, moderation, injection, eligibility, scoring, multilingual, escalation, language-id)</td>
@@ -329,6 +332,8 @@ numbers is in <code>DI_ALL.md</code>, <code>RESULTS.md</code>, <code>COST.md</co
 </tr>
 </tbody>
 </table></div>
+<p><em>Bold = best score in the row. Where we lead (SMS spam, 20k span, 10/10) ours
+is bold; where a reference leads, the reference is bold and ours is plain.</em></p>
 <p>Latency &amp; cost:</p>
 <div class="tw"><table>
 <thead>

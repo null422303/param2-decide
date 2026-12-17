@@ -1,6 +1,6 @@
 # Submission
 
-**One link (submit this):** https://param2-decide.pages.dev — landing page with README, evaluation, rules audit and source zip.
+**Project link:** https://param2-decide.pages.dev — landing page with README, evaluation, rules audit and source zip.
 **Live demo:** https://param2-decide.mdproject.workers.dev
 **Code:** https://github.com/null422303/param2-decide
 **Source zip:** https://param2-decide.pages.dev/source.zip
@@ -28,10 +28,10 @@ model, no re-ranker, no training. Everything else is linear algebra.
 
 | | |
 |---|---|
-| BANKING77 (77 options, 128 ex/class) | **93.3** skill — Decoice 93.9, Jev 1.14 79.7 |
-| CLINC150 | **94.6** — Decoice 97.0 |
-| MASSIVE en / hi / bn | 0.820 / 0.752 / 0.725 |
-| HoVer claim verification | **58.0** (from 4.8) — beats Jev 1.14 53.8 |
+| BANKING77 (77 options, 128 ex/class) | 93.3 skill — **Decoice 93.9**, Jev 1.14 79.7 |
+| CLINC150 | 94.6 — **Decoice 97.0** |
+| MASSIVE en / hi / bn | 0.820 / 0.752 / 0.725 — **Prism 0.93** (en) |
+| HoVer claim verification | 58.0 (from 4.8) — beats Jev 1.14 53.8, **Decoice 79.5** |
 | SMS spam | F1 **0.863** (TF-IDF+LR 0.796) |
 | 20k-token document | **0.875** + verbatim span |
 | 10 real jobs | **10/10** |

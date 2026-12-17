@@ -109,19 +109,22 @@ numbers is in `DI_ALL.md`, `RESULTS.md`, `COST.md`, `RULES.md`.
 
 | benchmark | metric | ours | reference |
 |---|---|---|---|
-| **BANKING77** (77 options, 128 examples/class) | chance-corrected skill | **93.3** | Decoice 93.9 · Jev 1.14 79.7 |
-| **CLINC150** (150 options) | skill | **94.6** | Decoice 97.0 · Jev 89.9 |
-| **MASSIVE** en / hi / bn (60 options) | accuracy | **0.820 / 0.752 / 0.725** | Prism 0.93 (en) |
-| **SST-2** (`noul`) | acc / ECE | **0.81** / 0.05 | — |
-| **SST-5** (`score`, 5 levels) | MAE / ±1 | **0.654** / **0.847** | — |
+| **BANKING77** (77 options, 128 examples/class) | chance-corrected skill | 93.3 | **Decoice 93.9** · Jev 1.14 79.7 |
+| **CLINC150** (150 options) | skill | 94.6 | **Decoice 97.0** · Jev 89.9 |
+| **MASSIVE** en / hi / bn (60 options) | accuracy | 0.820 / 0.752 / 0.725 | **Prism 0.93** (en) |
+| **SST-2** (`noul`) | acc / ECE | 0.81 / 0.05 | — |
+| **SST-5** (`score`, 5 levels) | MAE / ±1 | 0.654 / 0.847 | — |
 | **SMS spam** (bank + CV bias) | F1 | **0.863** | TF-IDF+LR 0.796 |
-| **HoVer** (claim verification) | skill | **58.0** | Jev 1.14 53.8 · Decoice 79.5 |
-| **Amazon ESCI** | skill | 32.7 | Decoice 53.7 |
-| **FinEntity** | skill | 27.8 | Decoice 90.4 |
-| **ContractNLI** | skill | 12.3 | Decoice 79.2 |
-| **20k-token document** | acc + span | **0.875**, clause quoted verbatim | — |
+| **HoVer** (claim verification) | skill | 58.0 | Jev 1.14 53.8 · **Decoice 79.5** |
+| **Amazon ESCI** | skill | 32.7 | **Decoice 53.7** |
+| **FinEntity** | skill | 27.8 | **Decoice 90.4** |
+| **ContractNLI** | skill | 12.3 | **Decoice 79.2** |
+| **20k-token document** | acc + span | **0.875**, clause quoted verbatim | whole-doc vector 0.50 |
 | **10 real jobs** (routing, triage, moderation, injection, eligibility, scoring, multilingual, escalation, language-id) | pass | **10/10** | — |
 | **guardrail zero-shot** | jailbreak acc / F1 | 0.79 / 0.81 | — |
+
+*Bold = best score in the row. Where we lead (SMS spam, 20k span, 10/10) ours
+is bold; where a reference leads, the reference is bold and ours is plain.*
 
 Latency & cost:
 

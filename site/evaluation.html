@@ -1,6 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Evaluation — param2-decide</title><style>
+<title>Evaluation — param2-decide</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://param2-decide.pages.dev/evaluation">
+<style>
 :root{
   --bg:#e3e8f0; --ink:#28323f; --mute:#7c8a9c;
   --accent:#4a7df0; --green:#1f9e5b; --red:#cf4a3d;
@@ -71,7 +74,7 @@ body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-u
 <body><div class="app">
 <header class="top"><div class="logo">◆</div>
   <div class="brand"><h1>param2-decide</h1><p>typed decisions · Param 2 Embedding</p></div></header>
-<nav class="tabs"><a class="" href="readme.html">README</a><a class="on" href="evaluation.html">Evaluation</a><a class="" href="rules.html">Rules audit</a><a class="" href="submission.html">Submission</a><a href="index.html">← home</a><a href="https://param2-decide.mdproject.workers.dev/">live demo ↗</a></nav>
+<nav class="tabs"><a class="" href="/readme">README</a><a class="on" href="/evaluation">Evaluation</a><a class="" href="/rules">Rules audit</a><a class="" href="/submission">Submission</a><a href="/">← home</a><a href="https://param2-decide.mdproject.workers.dev/" target="_blank" rel="noopener">live demo ↗</a></nav>
 <article class="doc"><h1>Evaluation — how well does it work?</h1>
 <p>Held-out data, live Param 2 Embedding API, <strong>no training of any network</strong>. Every
 number below is reproducible by a committed script (<code>tests/</code> commands quoted).</p>
@@ -90,48 +93,51 @@ number below is reproducible by a committed script (<code>tests/</code> commands
 <tbody>
 <tr>
 <td><strong>BANKING77</strong> (77 options, 128 ex./class)</td>
-<td><strong>93.3</strong></td>
-<td>93.9</td>
+<td>93.3</td>
+<td><strong>93.9</strong></td>
 <td>79.7</td>
 <td>89.2</td>
 </tr>
 <tr>
 <td><strong>CLINC150</strong> (150 options, 16 ex./class)</td>
-<td><strong>94.6</strong></td>
-<td>97.0 (+OOS)</td>
+<td>94.6</td>
+<td><strong>97.0</strong> (+OOS)</td>
 <td>89.9</td>
 <td>93.6</td>
 </tr>
 <tr>
 <td><strong>Amazon ESCI</strong></td>
 <td>32.7</td>
-<td>53.7</td>
+<td><strong>53.7</strong></td>
 <td>45.6</td>
 <td>52.0</td>
 </tr>
 <tr>
 <td><strong>FinEntity</strong></td>
 <td>27.8</td>
-<td>90.4</td>
+<td><strong>90.4</strong></td>
 <td>82.0</td>
 <td>90.1</td>
 </tr>
 <tr>
 <td><strong>ContractNLI</strong></td>
 <td>12.3</td>
-<td>79.2</td>
+<td><strong>79.2</strong></td>
 <td>57.5</td>
 <td>48.7</td>
 </tr>
 <tr>
 <td><strong>HoVer</strong> (claim verification)</td>
-<td><strong>58.0</strong></td>
-<td>79.5</td>
+<td>58.0</td>
+<td><strong>79.5</strong></td>
 <td>53.8</td>
 <td>79.2</td>
 </tr>
 </tbody>
 </table></div>
+<p><em>Bold = best score in the row. Decoice is top on all six; we only bold where we
+actually lead, and our own lead is bolded where it exists (SMS spam, 20k-token
+span, 10/10 jobs, and HoVer over Jev).</em></p>
 <p>Reading: on fine-grained <strong>classification</strong> (BANKING77, CLINC150) the engine is at
 parity with a 27B trained decision model — 0.6 points behind on BANKING77,
 within one item of 3,080. On <strong>NLI/verification</strong> tasks it trails, except HoVer

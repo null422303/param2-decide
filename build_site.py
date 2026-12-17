@@ -47,7 +47,10 @@ body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-u
 # ---------------------------------------------------------------- landing
 INDEX = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>param2-decide — submission</title>
+<title>param2-decide — typed decisions on Param 2 Embedding</title>
+<meta name="description" content="A typed decision model built only on Param 2 Embedding — choice, noul, score — no LLM, no training.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://param2-decide.pages.dev/">
 <style>__CSS__
 .hero h2{font-size:30px; line-height:1.25; margin:0 0 14px; letter-spacing:-.4px}
 .hero p.lead{font-size:15px; color:#4e5c6d; margin:0 0 20px; max-width:720px}
@@ -111,10 +114,10 @@ INDEX = """<!doctype html>
     probabilities for every option, a confidence, and (when the answer is factual) the verbatim span it was
     checked against. One embedding call per decision; everything else is linear algebra.</p>
     <div class="row">
-      <a class="btn primary" href="https://param2-decide.mdproject.workers.dev/">▶ Open the live demo</a>
-      <a class="btn" href="source.zip">⬇ Download source · 305 KB</a>
-      <a class="btn" href="readme.html">Read the README</a>
-      <a class="btn" href="evaluation.html">Evaluation</a>
+      <a class="btn primary" href="https://param2-decide.mdproject.workers.dev/" target="_blank" rel="noopener">▶ Open the live demo</a>
+      <a class="btn" href="/source.zip">⬇ Download source · 305 KB</a>
+      <a class="btn" href="/readme">Read the README</a>
+      <a class="btn" href="/evaluation">Evaluation</a>
     </div>
   </section>
 
@@ -156,19 +159,19 @@ INDEX = """<!doctype html>
   <section class="card">
     <span class="lbl">documentation</span>
     <div class="docs">
-      <a class="doclink" href="readme.html"><b>README</b><span>what the product does · every model call</span></a>
-      <a class="doclink" href="evaluation.html"><b>Evaluation</b><span>how well it works · honest limits</span></a>
-      <a class="doclink" href="rules.html"><b>Rules audit</b><span>compliance with the Embeddathon rules</span></a>
-      <a class="doclink" href="submission.html"><b>Submission</b><span>the one-page submission text</span></a>
-      <a class="doclink" href="https://github.com/null422303/param2-decide"><b>GitHub ↗</b><span>full source repository · 95 files</span></a>
+      <a class="doclink" href="/readme"><b>README</b><span>what the product does · every model call</span></a>
+      <a class="doclink" href="/evaluation"><b>Evaluation</b><span>how well it works · honest limits</span></a>
+      <a class="doclink" href="/rules"><b>Rules audit</b><span>compliance with the Embeddathon rules</span></a>
+      <a class="doclink" href="/submission"><b>Submission</b><span>the one-page submission text</span></a>
+      <a class="doclink" href="https://github.com/null422303/param2-decide" target="_blank" rel="noopener"><b>GitHub ↗</b><span>full source repository · 95 files</span></a>
     </div>
     <p class="hint rawlinks" style="margin:14px 0 0">Raw files for download:
-      <a href="README.md">README.md</a> · <a href="EVALUATION.md">EVALUATION.md</a> ·
-      <a href="RULES.md">RULES.md</a> · <a href="source.zip">source.zip</a></p>
+      <a href="/README.md">README.md</a> · <a href="/EVALUATION.md">EVALUATION.md</a> ·
+      <a href="/RULES.md">RULES.md</a> · <a href="/source.zip">source.zip</a></p>
   </section>
 
   <div class="foot">param2-decide · <b>Param 2 Embedding</b> is the only model called ·
-    <a href="https://bharatgen.com/events/embeddathon/">BharatGen Embeddathon 2026</a></div>
+    <a href="https://bharatgen.com/events/embeddathon/" target="_blank" rel="noopener">BharatGen Embeddathon 2026</a></div>
 </div></body></html>
 """
 
@@ -213,11 +216,17 @@ def render_doc(src, title, cur):
     md = MarkdownIt("commonmark").enable("table")
     body = md.render(pathlib.Path(src).read_text(encoding="utf-8"))
     body = body.replace("<table>", '<div class="tw"><table>').replace("</table>", "</table></div>")
-    tabs = "".join(f'<a class="{"on" if href==cur else ""}" href="{href}">{name}</a>' for _, href, name in DOCS)
-    tabs += '<a href="index.html">← home</a><a href="https://param2-decide.mdproject.workers.dev/">live demo ↗</a>'
+    import re as _re
+    body = _re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', body)
+    tabs = "".join(f'<a class="{"on" if href==cur else ""}" href="/{href.replace(".html","")}">{name}</a>' for _, href, name in DOCS)
+    tabs += '<a href="/">← home</a><a href="https://param2-decide.mdproject.workers.dev/" target="_blank" rel="noopener">live demo ↗</a>'
+    canon = "https://param2-decide.pages.dev/" + cur.replace(".html", "")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} — param2-decide</title><style>{DOC_CSS}</style></head>
+<title>{title} — param2-decide</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="{canon}">
+<style>{DOC_CSS}</style></head>
 <body><div class="app">
 <header class="top"><div class="logo">◆</div>
   <div class="brand"><h1>param2-decide</h1><p>typed decisions · Param 2 Embedding</p></div></header>
@@ -226,7 +235,10 @@ def render_doc(src, title, cur):
 <div class="foot">param2-decide · Param 2 Embedding is the only model called</div>
 </div></body></html>"""
 
+FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#e3e8f0"/><path d="M32 13 51 32 32 51 13 32z" fill="#4a7df0"/></svg>"""
+
 def main():
+    (SITE / "favicon.svg").write_text(FAVICON, encoding="utf-8")
     (SITE / "index.html").write_text(INDEX.replace("__CSS__", BASE_CSS), encoding="utf-8")
     for src, href, name in DOCS:
         (SITE / href).write_text(render_doc(src, name, href), encoding="utf-8")

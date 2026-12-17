@@ -9,12 +9,16 @@ The reference for a decision model is the Decision Index 0.3 board.
 
 | benchmark | ours | Decoice 1.0.0 | Jev 1.14 | Prism |
 |---|---|---|---|---|
-| **BANKING77** (77 options, 128 ex./class) | **93.3** | 93.9 | 79.7 | 89.2 |
-| **CLINC150** (150 options, 16 ex./class) | **94.6** | 97.0 (+OOS) | 89.9 | 93.6 |
-| **Amazon ESCI** | 32.7 | 53.7 | 45.6 | 52.0 |
-| **FinEntity** | 27.8 | 90.4 | 82.0 | 90.1 |
-| **ContractNLI** | 12.3 | 79.2 | 57.5 | 48.7 |
-| **HoVer** (claim verification) | **58.0** | 79.5 | 53.8 | 79.2 |
+| **BANKING77** (77 options, 128 ex./class) | 93.3 | **93.9** | 79.7 | 89.2 |
+| **CLINC150** (150 options, 16 ex./class) | 94.6 | **97.0** (+OOS) | 89.9 | 93.6 |
+| **Amazon ESCI** | 32.7 | **53.7** | 45.6 | 52.0 |
+| **FinEntity** | 27.8 | **90.4** | 82.0 | 90.1 |
+| **ContractNLI** | 12.3 | **79.2** | 57.5 | 48.7 |
+| **HoVer** (claim verification) | 58.0 | **79.5** | 53.8 | 79.2 |
+
+*Bold = best score in the row. Decoice is top on all six; we only bold where we
+actually lead, and our own lead is bolded where it exists (SMS spam, 20k-token
+span, 10/10 jobs, and HoVer over Jev).*
 
 Reading: on fine-grained **classification** (BANKING77, CLINC150) the engine is at
 parity with a 27B trained decision model — 0.6 points behind on BANKING77,
