@@ -14,13 +14,14 @@ html,body{min-height:100%}
 body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
   color:var(--ink); background:radial-gradient(1200px 600px at 50% -10%,#f2f5fa 0%,var(--bg) 45%,#d7deea 100%);
   display:flex; justify-content:center; align-items:flex-start}
-.app{width:100%; max-width:960px}
-.top{display:flex; align-items:center; gap:14px; margin:0 6px 26px}
+.app{width:100%; max-width:960px; min-width:0}
+.card, .small, .stat, .doclink, .doc{min-width:0}
+.top{display:flex; align-items:center; gap:14px; margin:0 6px 26px; flex-wrap:wrap}
 .logo{width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;
   color:var(--accent); background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
 .brand h1{margin:0; font-size:19px; letter-spacing:-.2px}
 .brand p{margin:1px 0 0; color:var(--mute); font-size:12.5px}
-.tags{margin-left:auto; display:flex; gap:10px}
+.tags{margin-left:auto; display:flex; gap:10px; flex-wrap:wrap}
 .tag{font:600 11px ui-monospace,Consolas,monospace; color:var(--mute); padding:8px 14px; border-radius:12px;
   background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
 .tag.con{color:var(--accent)}
@@ -41,13 +42,14 @@ body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-u
 .tabs a{font:600 12.5px "Inter"; text-decoration:none; color:var(--ink); padding:9px 16px; border-radius:12px;
   background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
 .tabs a:hover{color:var(--accent)}
-.tabs a.on{color:var(--accent)}
-.doc{background:linear-gradient(145deg,#eef2f8,#dfe5f0); border-radius:24px; padding:28px 34px; box-shadow:var(--out)}
+.tabs a.on{color:#fff; background:linear-gradient(145deg,#5b8cff,#3d6be0)}
+.doc{background:linear-gradient(145deg,#eef2f8,#dfe5f0); border-radius:24px; padding:28px 34px; box-shadow:var(--out); min-width:0}
 .doc h1{font-size:24px; margin:0 0 16px}
 .doc h2{font-size:17px; margin:28px 0 10px; padding-top:10px; border-top:1px solid rgba(160,174,196,.4)}
 .doc h3{font-size:14px; margin:20px 0 8px}
-.doc p,.doc li{font-size:13.5px; color:#3e4c5d; direction:ltr; unicode-bidi:isolate}
-.doc table{border-collapse:collapse; width:100%; margin:12px 0; font-size:12.5px; font-variant-numeric:tabular-nums}
+.doc p,.doc li{font-size:13.5px; color:#3e4c5d; direction:ltr; unicode-bidi:isolate; overflow-wrap:break-word}
+.tw{overflow-x:auto; margin:12px 0; max-width:100%}
+.doc table{border-collapse:collapse; width:100%; margin:0; font-size:12.5px; font-variant-numeric:tabular-nums}
 .doc th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute);
   padding:8px 10px; border-bottom:1px solid rgba(160,174,196,.65)}
 .doc td{padding:7px 10px; border-bottom:1px solid rgba(160,174,196,.3)}
@@ -58,6 +60,13 @@ body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-u
 .doc blockquote{margin:12px 0; padding:8px 16px; border-left:3px solid var(--accent); color:#4e5c6d; background:#e9eef6; border-radius:8px}
 .doc a{color:var(--accent); text-decoration:none}
 .doc hr{border:none; border-top:1px solid rgba(160,174,196,.4); margin:22px 0}
+@media (max-width:640px){
+  .doc{padding:20px 16px; border-radius:18px}
+  .doc h1{font-size:20px}
+  .doc h2{font-size:15.5px}
+  .tabs{gap:8px}
+  .tabs a{padding:8px 12px; font-size:12px}
+}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="logo">◆</div>
@@ -68,7 +77,7 @@ body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-u
 number below is reproducible by a committed script (<code>tests/</code> commands quoted).</p>
 <h2>1. Classification with examples (the product path)</h2>
 <p>The reference for a decision model is the Decision Index 0.3 board.</p>
-<table>
+<div class="tw"><table>
 <thead>
 <tr>
 <th>benchmark</th>
@@ -122,7 +131,7 @@ number below is reproducible by a committed script (<code>tests/</code> commands
 <td>79.2</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Reading: on fine-grained <strong>classification</strong> (BANKING77, CLINC150) the engine is at
 parity with a 27B trained decision model — 0.6 points behind on BANKING77,
 within one item of 3,080. On <strong>NLI/verification</strong> tasks it trails, except HoVer
@@ -130,7 +139,7 @@ where a lexical-overlap feature set (Jaccard, bigram, negation, number match)
 trained on 1,500 train rows lifted it from 4.8 to 58.0.</p>
 <h2>2. Multilingual (11 Indian languages, zero-shot)</h2>
 <p>No hosted decision model publishes an Indic evaluation; these are ours.</p>
-<table>
+<div class="tw"><table>
 <thead>
 <tr>
 <th>language</th>
@@ -233,7 +242,7 @@ trained on 1,500 train rows lifted it from 4.8 to 58.0.</p>
 <td>0.00</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The same English option descriptions work in every language — the space is
 shared. Per-language conformal τ holds accuracy on accepted items at ~90% in
 every group (coverage varies; that is the honest behaviour).</p>
@@ -251,7 +260,7 @@ construction (isotonic readout).</li>
 finds the clause (<strong>0.875</strong> accuracy, span quoted verbatim) where a whole-document
 single vector gets 0.50. BM25 prefilter embeds 64 of 700 units → 0.2 s.</p>
 <h2>5. Speed and cost</h2>
-<table>
+<div class="tw"><table>
 <thead>
 <tr>
 <th></th>
@@ -280,9 +289,9 @@ single vector gets 0.50. BM25 prefilter embeds 64 of 700 units → 0.2 s.</p>
 <td>1.35 units (tokens × 0.0001)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>6. Where it does NOT work (measured)</h2>
-<table>
+<div class="tw"><table>
 <thead>
 <tr>
 <th>task</th>
@@ -327,7 +336,7 @@ single vector gets 0.50. BM25 prefilter embeds 64 of 700 units → 0.2 s.</p>
 <td>Decoice 93.9</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A frozen encoder returns one pooled vector per text: coreference, entailment and
 world knowledge are not similarity properties. Seven rounds of attempts (25
 signals, 2 probes, retrieval corpus, search tool, ConceptNet graph) are recorded

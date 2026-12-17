@@ -14,13 +14,14 @@ html,body{min-height:100%}
 body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
   color:var(--ink); background:radial-gradient(1200px 600px at 50% -10%,#f2f5fa 0%,var(--bg) 45%,#d7deea 100%);
   display:flex; justify-content:center; align-items:flex-start}
-.app{width:100%; max-width:960px}
-.top{display:flex; align-items:center; gap:14px; margin:0 6px 26px}
+.app{width:100%; max-width:960px; min-width:0}
+.card, .small, .stat, .doclink, .doc{min-width:0}
+.top{display:flex; align-items:center; gap:14px; margin:0 6px 26px; flex-wrap:wrap}
 .logo{width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;
   color:var(--accent); background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
 .brand h1{margin:0; font-size:19px; letter-spacing:-.2px}
 .brand p{margin:1px 0 0; color:var(--mute); font-size:12.5px}
-.tags{margin-left:auto; display:flex; gap:10px}
+.tags{margin-left:auto; display:flex; gap:10px; flex-wrap:wrap}
 .tag{font:600 11px ui-monospace,Consolas,monospace; color:var(--mute); padding:8px 14px; border-radius:12px;
   background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
 .tag.con{color:var(--accent)}
@@ -41,13 +42,14 @@ body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-u
 .tabs a{font:600 12.5px "Inter"; text-decoration:none; color:var(--ink); padding:9px 16px; border-radius:12px;
   background:linear-gradient(145deg,#eef2f8,#d5dce8); box-shadow:var(--out-sm)}
 .tabs a:hover{color:var(--accent)}
-.tabs a.on{color:var(--accent)}
-.doc{background:linear-gradient(145deg,#eef2f8,#dfe5f0); border-radius:24px; padding:28px 34px; box-shadow:var(--out)}
+.tabs a.on{color:#fff; background:linear-gradient(145deg,#5b8cff,#3d6be0)}
+.doc{background:linear-gradient(145deg,#eef2f8,#dfe5f0); border-radius:24px; padding:28px 34px; box-shadow:var(--out); min-width:0}
 .doc h1{font-size:24px; margin:0 0 16px}
 .doc h2{font-size:17px; margin:28px 0 10px; padding-top:10px; border-top:1px solid rgba(160,174,196,.4)}
 .doc h3{font-size:14px; margin:20px 0 8px}
-.doc p,.doc li{font-size:13.5px; color:#3e4c5d; direction:ltr; unicode-bidi:isolate}
-.doc table{border-collapse:collapse; width:100%; margin:12px 0; font-size:12.5px; font-variant-numeric:tabular-nums}
+.doc p,.doc li{font-size:13.5px; color:#3e4c5d; direction:ltr; unicode-bidi:isolate; overflow-wrap:break-word}
+.tw{overflow-x:auto; margin:12px 0; max-width:100%}
+.doc table{border-collapse:collapse; width:100%; margin:0; font-size:12.5px; font-variant-numeric:tabular-nums}
 .doc th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.8px; color:var(--mute);
   padding:8px 10px; border-bottom:1px solid rgba(160,174,196,.65)}
 .doc td{padding:7px 10px; border-bottom:1px solid rgba(160,174,196,.3)}
@@ -58,6 +60,13 @@ body{margin:0; padding:36px 18px 60px; font:14px/1.6 "Inter","Segoe UI",system-u
 .doc blockquote{margin:12px 0; padding:8px 16px; border-left:3px solid var(--accent); color:#4e5c6d; background:#e9eef6; border-radius:8px}
 .doc a{color:var(--accent); text-decoration:none}
 .doc hr{border:none; border-top:1px solid rgba(160,174,196,.4); margin:22px 0}
+@media (max-width:640px){
+  .doc{padding:20px 16px; border-radius:18px}
+  .doc h1{font-size:20px}
+  .doc h2{font-size:15.5px}
+  .tabs{gap:8px}
+  .tabs a{padding:8px 12px; font-size:12px}
+}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="logo">◆</div>
@@ -86,7 +95,7 @@ and public datasets with credit.</p>
 &quot;training&quot; you are not allowed to do is fitting params of another model.</p>
 <h2>The product path makes exactly one model call</h2>
 <p><code>serve.py --mode geometry</code>, <code>decide.py</code>, and <code>engine.py</code> call:</p>
-<table>
+<div class="tw"><table>
 <thead>
 <tr>
 <th>call</th>
@@ -101,11 +110,11 @@ and public datasets with credit.</p>
 <td>embed the state and the option texts</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>No other model, endpoint, LLM, or re-ranker is reachable from that path — verified
 by grepping imports (<code>serve.py</code> geometry path imports no client module).</p>
 <h2>Grey areas that need a ruling (flagged, not hidden)</h2>
-<table>
+<div class="tw"><table>
 <thead>
 <tr>
 <th>item</th>
@@ -150,12 +159,12 @@ by grepping imports (<code>serve.py</code> geometry path imports no client modul
 <td>they call Prism/Clef/Jev/DIS to compare. They do not run in the product. Listed in README so nothing is hidden.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>If the organizers rule LDA out: <strong>ship the kNN variant (91.4) instead of LDA+kNN
 (92.0)</strong>. The delta is 0.6 skill points; the rest of the stack (bank, cosine,
 vote) stays legal.</p>
 <h2>Dataset credits (rule 5)</h2>
-<table>
+<div class="tw"><table>
 <thead>
 <tr>
 <th>dataset</th>
@@ -195,7 +204,7 @@ vote) stays legal.</p>
 <td>CC-BY-SA-4.0</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>What to change before submitting</h2>
 <ol>
 <li>README lists <strong>one</strong> model call (added — see &quot;Model calls&quot; section).</li>
