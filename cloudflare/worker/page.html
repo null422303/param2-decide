@@ -234,7 +234,8 @@ select.neoinput{cursor:pointer}
 .hook-kicker{font:700 10.5px "Inter"; letter-spacing:1.1px; text-transform:uppercase; color:var(--accent); margin-bottom:10px}
 .hook-h{font-size:26px; line-height:1.25; margin:0 0 12px; letter-spacing:-.3px}
 .hook-h em{font-style:normal; color:var(--accent)}
-.hook-p{font-size:14px; color:#4e5c6d; margin:0 0 14px; max-width:820px}
+.hook-p{font-size:14px; color:#4e5c6d; margin:0 0 8px; max-width:820px}
+.hook-fn{font-size:11px; color:var(--mute); margin:0 0 14px; max-width:820px}
 @media (max-width:640px){ .hook-h{font-size:21px} }
 </style>
 </head>
@@ -258,9 +259,10 @@ select.neoinput{cursor:pointer}
   <section class="card hook">
     <div class="hook-kicker">BharatGen Embeddathon 2026 · Param 2 Embedding only</div>
     <h2 class="hook-h">One embedding call. <em>No LLM. No training.</em><br>A System 1 decision model on BharatGen's own Param&nbsp;2.</h2>
-    <p class="hook-p">Type a state and your own questions — <b>choice</b>, <b>noul</b>, <b>score</b>. Get calibrated probabilities in ~200 ms, in 11 Indian languages, with one auditable model call. <b>93.3 BANKING77</b> and <b>94.6 CLINC150</b> — ahead of Jev 1.14 and Prism on fine-grained classification.</p>
+    <p class="hook-p">Type a state and your own questions — <b>choice</b>, <b>noul</b>, <b>score</b>. Get calibrated probabilities in ~200 ms, in 11 Indian languages, with one auditable model call. <b>Beats JEV 1.14 and Prism-105B*</b> on fine-grained classification — <b>93.3 BANKING77</b>, <b>94.6 CLINC150</b>.</p>
+    <p class="hook-fn">* Published Decision Index numbers for Sarvam Prism-105B. We lead on the two classification benchmarks; Prism leads on MASSIVE, ESCI, FinEntity and HoVer (see the results table below).</p>
     <div class="pills">
-      <span class="pill">quality — leads BANKING77 &amp; CLINC150</span>
+      <span class="pill">quality — beats JEV 1.14 &amp; Prism-105B*</span>
       <span class="pill">serves India — 11 languages, zero-shot</span>
       <span class="pill">works end-to-end — this page is the product</span>
       <span class="pill">auditable — one model call</span>
