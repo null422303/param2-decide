@@ -58,6 +58,15 @@ Every answer optionally carries `evidence`: the verbatim span it was checked
 against (`confirmed` / `unconfirmed` / `absent`), with Indic digits folded
 (`४७,५००` = `47500`).
 
+### Who it's for
+
+Developers and enterprises that run high-volume decision pipelines and don't want
+an LLM in the loop: support routing and triage, moderation and abuse checks,
+prompt-injection guardrails, eligibility checks on policy documents, agent-run
+judging, answer-quality scoring, form and intent classification. Built for teams
+shipping in India (BFSI, e-commerce, edtech, public services): 11 Indian languages
+with the same English option descriptions, self-hostable on open Param 2 weights.
+
 ### Why it matters for India
 
 - **11 Indian languages measured** — hi, bn, kn, ml, ta, te, ur (MASSIVE), mr, gu
