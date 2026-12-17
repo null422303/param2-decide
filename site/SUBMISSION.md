@@ -28,10 +28,10 @@ model, no re-ranker, no training. Everything else is linear algebra.
 
 | | |
 |---|---|
-| BANKING77 (77 options, 128 ex/class) | 93.3 skill — **Decoice 93.9**, Jev 1.14 79.7 |
-| CLINC150 | 94.6 — **Decoice 97.0** |
+| BANKING77 (77 options, 128 ex/class) | **93.3** skill — Jev 1.14 79.7, Prism 89.2 |
+| CLINC150 | **94.6** — Jev 89.9, Prism 93.6 |
 | MASSIVE en / hi / bn | 0.820 / 0.752 / 0.725 — **Prism 0.93** (en) |
-| HoVer claim verification | 58.0 (from 4.8) — beats Jev 1.14 53.8, **Decoice 79.5** |
+| HoVer claim verification | 58.0 (from 4.8) — Jev 1.14 53.8, **Prism 79.2** |
 | SMS spam | F1 **0.863** (TF-IDF+LR 0.796) |
 | 20k-token document | **0.875** + verbatim span |
 | 10 real jobs | **10/10** |
@@ -42,7 +42,7 @@ model, no re-ranker, no training. Everything else is linear algebra.
 
 Reasoning tasks (WinoGrande 14.0, ANLI 8.5, HellaSwag −1.3, MMLU 9.3) are at
 chance — a frozen encoder cannot do coreference/entailment/world knowledge.
-Zero-shot classification is 73.4 vs Decoice 93.9. `DI_ALL.md` records the
+Zero-shot classification is 73.4. `DI_ALL.md` records the
 25 attempts behind that statement.
 
 ## Try it

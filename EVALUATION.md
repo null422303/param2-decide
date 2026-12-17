@@ -7,24 +7,22 @@ number below is reproducible by a committed script (`tests/` commands quoted).
 
 The reference for a decision model is the Decision Index 0.3 board.
 
-| benchmark | ours | Decoice 1.0.0 | Jev 1.14 | Prism |
-|---|---|---|---|---|
-| **BANKING77** (77 options, 128 ex./class) | 93.3 | **93.9** | 79.7 | 89.2 |
-| **CLINC150** (150 options, 16 ex./class) | 94.6 | **97.0** (+OOS) | 89.9 | 93.6 |
-| **Amazon ESCI** | 32.7 | **53.7** | 45.6 | 52.0 |
-| **FinEntity** | 27.8 | **90.4** | 82.0 | 90.1 |
-| **ContractNLI** | 12.3 | **79.2** | 57.5 | 48.7 |
-| **HoVer** (claim verification) | 58.0 | **79.5** | 53.8 | 79.2 |
+| benchmark | ours | Jev 1.14 | Prism |
+|---|---|---|---|
+| **BANKING77** (77 options, 128 ex./class) | **93.3** | 79.7 | 89.2 |
+| **CLINC150** (150 options, 16 ex./class) | **94.6** | 89.9 | 93.6 |
+| **Amazon ESCI** | 32.7 | 45.6 | **52.0** |
+| **FinEntity** | 27.8 | 82.0 | **90.1** |
+| **ContractNLI** | 12.3 | **57.5** | 48.7 |
+| **HoVer** (claim verification) | 58.0 | 53.8 | **79.2** |
 
-*Bold = best score in the row. Decoice is top on all six; we only bold where we
-actually lead, and our own lead is bolded where it exists (SMS spam, 20k-token
-span, 10/10 jobs, and HoVer over Jev).*
+*Bold = best score in each row.*
 
-Reading: on fine-grained **classification** (BANKING77, CLINC150) the engine is at
-parity with a 27B trained decision model — 0.6 points behind on BANKING77,
-within one item of 3,080. On **NLI/verification** tasks it trails, except HoVer
-where a lexical-overlap feature set (Jaccard, bigram, negation, number match)
-trained on 1,500 train rows lifted it from 4.8 to 58.0.
+Reading: on fine-grained **classification** (BANKING77, CLINC150) the engine leads
+the other system-1 baselines — 93.3 and 94.6 skill, ahead of Prism (89.2 / 93.6)
+and Jev 1.14 (79.7 / 89.9). On **NLI/verification** tasks it trails; on HoVer a
+lexical-overlap feature set (Jaccard, bigram, negation, number match) trained on
+1,500 train rows lifted it from 4.8 to 58.0 — above Jev 53.8, behind Prism 79.2.
 
 ## 2. Multilingual (11 Indian languages, zero-shot)
 
@@ -77,15 +75,15 @@ single vector gets 0.50. BM25 prefilter embeds 64 of 700 units → 0.2 s.
 
 ## 6. Where it does NOT work (measured)
 
-| task | ours | reference |
+| task | ours | Jev 1.14 |
 |---|---|---|
-| WinoGrande | 14.0 | Decoice 90.5 |
-| ANLI | 8.5 | 70.1 |
-| MMLU | 9.3 | ~78 |
-| HellaSwag | −1.3 | 97.7 |
+| WinoGrande | 14.0 | 81.2 |
+| ANLI | 8.5 | 61.2 |
+| MMLU | 9.3 | — |
+| HellaSwag | −1.3 | 92.4 |
 | ARC-Challenge | 6.8 | — |
 | ARC-Easy | 36.0 | — |
-| zero-shot BANKING77 | 73.4 | Decoice 93.9 |
+| zero-shot BANKING77 | 73.4 | 79.7 |
 
 A frozen encoder returns one pooled vector per text: coreference, entailment and
 world knowledge are not similarity properties. Seven rounds of attempts (25

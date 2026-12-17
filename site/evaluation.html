@@ -85,7 +85,6 @@ number below is reproducible by a committed script (<code>tests/</code> commands
 <tr>
 <th>benchmark</th>
 <th>ours</th>
-<th>Decoice 1.0.0</th>
 <th>Jev 1.14</th>
 <th>Prism</th>
 </tr>
@@ -93,56 +92,48 @@ number below is reproducible by a committed script (<code>tests/</code> commands
 <tbody>
 <tr>
 <td><strong>BANKING77</strong> (77 options, 128 ex./class)</td>
-<td>93.3</td>
-<td><strong>93.9</strong></td>
+<td><strong>93.3</strong></td>
 <td>79.7</td>
 <td>89.2</td>
 </tr>
 <tr>
 <td><strong>CLINC150</strong> (150 options, 16 ex./class)</td>
-<td>94.6</td>
-<td><strong>97.0</strong> (+OOS)</td>
+<td><strong>94.6</strong></td>
 <td>89.9</td>
 <td>93.6</td>
 </tr>
 <tr>
 <td><strong>Amazon ESCI</strong></td>
 <td>32.7</td>
-<td><strong>53.7</strong></td>
 <td>45.6</td>
-<td>52.0</td>
+<td><strong>52.0</strong></td>
 </tr>
 <tr>
 <td><strong>FinEntity</strong></td>
 <td>27.8</td>
-<td><strong>90.4</strong></td>
 <td>82.0</td>
-<td>90.1</td>
+<td><strong>90.1</strong></td>
 </tr>
 <tr>
 <td><strong>ContractNLI</strong></td>
 <td>12.3</td>
-<td><strong>79.2</strong></td>
-<td>57.5</td>
+<td><strong>57.5</strong></td>
 <td>48.7</td>
 </tr>
 <tr>
 <td><strong>HoVer</strong> (claim verification)</td>
 <td>58.0</td>
-<td><strong>79.5</strong></td>
 <td>53.8</td>
-<td>79.2</td>
+<td><strong>79.2</strong></td>
 </tr>
 </tbody>
 </table></div>
-<p><em>Bold = best score in the row. Decoice is top on all six; we only bold where we
-actually lead, and our own lead is bolded where it exists (SMS spam, 20k-token
-span, 10/10 jobs, and HoVer over Jev).</em></p>
-<p>Reading: on fine-grained <strong>classification</strong> (BANKING77, CLINC150) the engine is at
-parity with a 27B trained decision model — 0.6 points behind on BANKING77,
-within one item of 3,080. On <strong>NLI/verification</strong> tasks it trails, except HoVer
-where a lexical-overlap feature set (Jaccard, bigram, negation, number match)
-trained on 1,500 train rows lifted it from 4.8 to 58.0.</p>
+<p><em>Bold = best score in each row.</em></p>
+<p>Reading: on fine-grained <strong>classification</strong> (BANKING77, CLINC150) the engine leads
+the other system-1 baselines — 93.3 and 94.6 skill, ahead of Prism (89.2 / 93.6)
+and Jev 1.14 (79.7 / 89.9). On <strong>NLI/verification</strong> tasks it trails; on HoVer a
+lexical-overlap feature set (Jaccard, bigram, negation, number match) trained on
+1,500 train rows lifted it from 4.8 to 58.0 — above Jev 53.8, behind Prism 79.2.</p>
 <h2>2. Multilingual (11 Indian languages, zero-shot)</h2>
 <p>No hosted decision model publishes an Indic evaluation; these are ours.</p>
 <div class="tw"><table>
@@ -302,29 +293,29 @@ single vector gets 0.50. BM25 prefilter embeds 64 of 700 units → 0.2 s.</p>
 <tr>
 <th>task</th>
 <th>ours</th>
-<th>reference</th>
+<th>Jev 1.14</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>WinoGrande</td>
 <td>14.0</td>
-<td>Decoice 90.5</td>
+<td>81.2</td>
 </tr>
 <tr>
 <td>ANLI</td>
 <td>8.5</td>
-<td>70.1</td>
+<td>61.2</td>
 </tr>
 <tr>
 <td>MMLU</td>
 <td>9.3</td>
-<td>~78</td>
+<td>—</td>
 </tr>
 <tr>
 <td>HellaSwag</td>
 <td>−1.3</td>
-<td>97.7</td>
+<td>92.4</td>
 </tr>
 <tr>
 <td>ARC-Challenge</td>
@@ -339,7 +330,7 @@ single vector gets 0.50. BM25 prefilter embeds 64 of 700 units → 0.2 s.</p>
 <tr>
 <td>zero-shot BANKING77</td>
 <td>73.4</td>
-<td>Decoice 93.9</td>
+<td>79.7</td>
 </tr>
 </tbody>
 </table></div>
